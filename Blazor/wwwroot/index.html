@@ -93,7 +93,8 @@
             const d = document, e = d.documentElement;
             return !!((d.fullscreenEnabled && e.requestFullscreen) || (d.webkitFullscreenEnabled && e.webkitRequestFullscreen));
         };
-        globalThis.christmasIsFullScreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+        // Browser's own full screen key (F11) sets no fullscreenElement: display-mode tells it.
+        globalThis.christmasIsFullScreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || matchMedia("(display-mode: fullscreen)").matches;
         globalThis.christmasFullScreen = on => {
             const d = document, e = d.documentElement;
             if (on === christmasIsFullScreen()) return;
@@ -104,6 +105,10 @@
         };
         // Full screen can end outside settings (Esc, browser button): keep its switch in step.
         for (const name of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(name, () => {
+            const box = document.querySelector('.xmas-switch input[onchange*="christmasFullScreen"]');
+            if (box) box.checked = christmasIsFullScreen();
+        });
+        matchMedia("(display-mode: fullscreen)").addEventListener("change", () => {
             const box = document.querySelector('.xmas-switch input[onchange*="christmasFullScreen"]');
             if (box) box.checked = christmasIsFullScreen();
         });
