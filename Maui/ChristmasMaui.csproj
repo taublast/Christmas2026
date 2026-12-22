@@ -41,8 +41,8 @@
         <MauiSplashScreen Include="splash.svg" Color="#0D152D" BaseSize="128,128" />
         <MauiFont Include="$(CardFonts)" Link="Resources/Fonts/%(Filename)%(Extension)" />
         <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
-        <PackageReference Include="DrawnUi.Maui" Version="1.11.0.10-pre4" />
-        <PackageReference Include="DrawnUi.Maui.Game" Version="1.11.0.10-pre4" />
+        <PackageReference Include="DrawnUi.Maui" Version="1.11.0.10-pre5" />
+        <PackageReference Include="DrawnUi.Maui.Game" Version="1.11.0.10-pre5" />
         <PackageReference Include="DrawnUi.Maui.Add3d" Version="$(Add3dPackageVersion)" />
         <PackageReference Include="DrawnUi.Audio" Version="1.11.0.10-pre3" />
     </ItemGroup>

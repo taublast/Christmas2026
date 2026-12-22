@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <DrawnUiVersion>1.11.0.10-pre4</DrawnUiVersion>
+    <DrawnUiVersion>1.11.0.10-pre5</DrawnUiVersion>
     <RestoreAdditionalProjectSources Condition="Exists('C:/Nugets')">$(RestoreAdditionalProjectSources);C:/Nugets</RestoreAdditionalProjectSources>
     <RootNamespace>Christmas</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
