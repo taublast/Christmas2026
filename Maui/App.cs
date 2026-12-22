@@ -79,7 +79,17 @@ public sealed class App : Microsoft.Maui.Controls.Application
         bool MacFull(Foundation.NSObject mac)=>mac!=null&&
             (((Foundation.NSNumber)mac.ValueForKey(new Foundation.NSString("styleMask"))).UInt64Value&(1UL<<14))!=0;
 
-        ChristmasPage.ReadFullScreen=report=>MainThread.BeginInvokeOnMainThread(()=>report(MacFull(MacWindow())));
+        // macOS takes window out of full screen while app quits: that is not user's choice.
+        // Report window state only while app is active and not closing, so saved choice survives quit.
+        Window shown=null;
+        bool closing=false;
+        Foundation.NSNotificationCenter.DefaultCenter.AddObserver(new Foundation.NSString("NSApplicationWillTerminateNotification"),_=>closing=true);
+        Foundation.NSNotificationCenter.DefaultCenter.AddObserver(UIKit.UIApplication.WillTerminateNotification,_=>closing=true);
+        ChristmasPage.ReadFullScreen=report=>MainThread.BeginInvokeOnMainThread(()=>{
+            bool live=!closing&&shown?.IsActivated==true;
+            Console.WriteLine($"Christmas: window state read, live {live}, full {MacFull(MacWindow())}");
+            if(live)report(MacFull(MacWindow()));
+        });
         ChristmasPage.SetFullScreen=on=>MainThread.BeginInvokeOnMainThread(()=>{
             var mac=MacWindow();
             Console.WriteLine($"Christmas: full screen {on} asked, main thread {Foundation.NSThread.IsMain}, window {(mac!=null)}, now full {MacFull(mac)}");
@@ -114,7 +124,7 @@ public sealed class App : Microsoft.Maui.Controls.Application
             Title="Christmas 2026 - MAUI"
         };
 
-#if WINDOWS
+#if WINDOWS || MACCATALYST
 
         shown=window;
 

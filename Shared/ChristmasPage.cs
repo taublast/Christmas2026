@@ -167,7 +167,7 @@ sealed partial class Card : SkiaWorld3D
 #endif
 
     internal int RenderedFrames {get; private set;}
-    internal static Action AfterPaint;internal static bool LogScale;long logAt;int logFrames;
+    internal static Action AfterPaint;internal static bool LogScale;long logAt;int logFrames;long gapAt;readonly int[] gaps=new int[4];double gapSum,gapSquares;
     internal int Paints;internal long PaintTicks;internal ulong SB,SP,ST;
 
     protected override void Paint(DrawingContext ctx)
@@ -186,6 +186,14 @@ sealed partial class Card : SkiaWorld3D
         if(AutoPlay&&Paints==180){AutoPlay=false;ToggleShow();}
         if(LogScale&&World!=null){
             long tick=System.Diagnostics.Stopwatch.GetTimestamp();
+
+            // Time between frames, in four bands around one 60 Hz refresh (16.7 ms).
+            if(gapAt!=0){
+                double ms=(tick-gapAt)*1000.0/System.Diagnostics.Stopwatch.Frequency;
+                gaps[ms<14.7?0:ms<18.7?1:ms<30?2:3]++;
+                gapSum+=ms;gapSquares+=ms*ms;
+            }
+            gapAt=tick;
             logFrames++;
             if(logAt==0)logAt=tick;
             else if(tick-logAt>=System.Diagnostics.Stopwatch.Frequency){
@@ -198,6 +206,10 @@ sealed partial class Card : SkiaWorld3D
 
 #else
 
+                int n=gaps[0]+gaps[1]+gaps[2]+gaps[3];
+                double mean=n>0?gapSum/n:0;
+                line+=FormattableString.Invariant($" GAPS short {gaps[0]} even {gaps[1]} late {gaps[2]} verylate {gaps[3]} mean {mean:F1} dev {(n>0?Math.Sqrt(Math.Max(0,gapSquares/n-mean*mean)):0):F1}");
+                Array.Clear(gaps);gapSum=gapSquares=0;
                 Console.WriteLine(line);
 
 #endif
