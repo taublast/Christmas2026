@@ -15,10 +15,10 @@ public sealed partial class ChristmasPage
         bool syncing=false,effects=false;
         var ink=Color.FromRgb(13,19,42);
         var panel=new SkiaShape{
-            WidthRequest=292,HeightRequest=card.CanPreviewChristmas?340:302,CornerRadius=16,
+            WidthRequest=292,HeightRequest=card.CanPreviewChristmas?392:352,CornerRadius=16,
             Margin=new Thickness(0,52,8,0),HorizontalOptions=LayoutOptions.End,VerticalOptions=LayoutOptions.Start,
             BackgroundColor=ink.WithAlpha(.97f),StrokeColor=Color.FromRgb(89,95,136),StrokeWidth=1,
-            IsVisible=false
+            UseCache=SkiaCacheType.GPU,IsVisible=false
         };
         var dismiss=new SkiaShape{
             HorizontalOptions=LayoutOptions.Fill,VerticalOptions=LayoutOptions.Fill,
@@ -27,7 +27,7 @@ public sealed partial class ChristmasPage
         var button=new SkiaShape{
             WidthRequest=44,HeightRequest=44,CornerRadius=22,Margin=new Thickness(0,6,6,0),
             HorizontalOptions=LayoutOptions.End,VerticalOptions=LayoutOptions.Start,
-            BackgroundColor=ink.WithAlpha(.88f),StrokeWidth=0,
+            BackgroundColor=ink.WithAlpha(.88f),StrokeWidth=0,UseCache=SkiaCacheType.GPU,
             AccessibilityLabel="Graphics settings",AccessibilityRole=DrawnUi.Models.Aria.RoleButton,AccessibilityCanInteract=true
         };
         var icon=new SkiaSvg{
@@ -81,18 +81,18 @@ public sealed partial class ChristmasPage
             tab.Text=effects?"‹ Graphics":"Effects ›";
         });
         // First row, both tabs.
-        Label("Display FPS",8,49,150);
+        Label("Display FPS",8,51,150);
         var showFps=new SkiaSwitch{
             AccessibilityLabel="Display FPS",IsToggled=ShowFps,
             ColorFrameOn=Color.FromRgb(164,149,255),ColorFrameOff=Color.FromRgb(76,82,110),ColorThumbOn=Colors.White,ColorThumbOff=Colors.White,
-            WidthRequest=50,HeightRequest=32,Margin=new Thickness(0,42,10,0),
+            WidthRequest=44,HeightRequest=25,Margin=new Thickness(0,48,10,0),
             HorizontalOptions=LayoutOptions.End,VerticalOptions=LayoutOptions.Start
         };
         showFps.Toggled+=(_,on)=>ShowFps=on;
         panel.Children.Add(showFps);
         void Dial(int index,string title,int min,int max,int step,Func<int> get,Action<int> change,
             Func<int,string> format=null,bool second=false){
-            int y=78+index*43;
+            int y=88+index*52;
             var label=Label(title,8,y+11,112);
             var value=Label("",223,y+11,65,true);
             var dial=new SkiaSlider{
@@ -122,7 +122,7 @@ public sealed partial class ChristmasPage
         }
         Dial(2,"Minimum",25,100,5,()=>Current().Minimum,n=>Range(n,Math.Max(n,Current().Base)));
         Dial(3,"Maximum",25,100,5,()=>Current().Base,n=>Range(Math.Min(n,Current().Minimum),n));
-        var adaptive=Label("",8,253,170,true);
+        var adaptive=Label("",8,300,170,true);
         adaptive.Padding=new Thickness(0,8);
         adaptive.Button(()=>{
             var q=Current();
@@ -136,7 +136,7 @@ public sealed partial class ChristmasPage
             adaptive.Text=q.Adaptive?"Adaptive · On":q.Base==100?"Adaptive · Off":"Fixed "+q.Base+"%";
             adaptive.IsVisible=!effects;
         });
-        var reset=Label("Reset",183,253,96,true);
+        var reset=Label("Reset",183,300,96,true);
         reset.Padding=new Thickness(0,8);
         reset.Button(()=>{ranges[level]=null;Apply(CardQuality.Preset(level));});
         Dial(0,"Snow opacity",0,100,10,()=>Current().Snow,n=>Apply(Current() with {Snow=n}),second:true);
@@ -146,17 +146,17 @@ public sealed partial class ChristmasPage
         // SMAA runs on OpenGL heads only. Vulkan and Metal heads keep full-width lights toggle.
         bool smaa=OperatingSystem.IsWindows()||OperatingSystem.IsLinux();
         if(smaa){
-            var edges=Label("",8,253,84,true);
+            var edges=Label("",8,300,84,true);
             edges.Padding=new Thickness(0,8);
             edges.Button(()=>Apply(Current() with {Smaa=!Current().Smaa}));
             updates.Add(()=>{edges.IsVisible=effects;edges.Text="SMAA · "+(Current().Smaa?"On":"Off");});
         }
-        var lights=Label("",smaa?94:8,253,smaa?86:170,true);
+        var lights=Label("",smaa?94:8,300,smaa?86:170,true);
         lights.Padding=new Thickness(0,8);
         lights.Button(()=>Apply(Current() with {Lights=!Current().Lights}));
         updates.Add(()=>{lights.IsVisible=effects;lights.Text=(smaa?"Lights · ":"Point lights · ")+(Current().Lights?"On":"Off");});
         if(card.CanPreviewChristmas){
-            var preview=Label("",12,293,268,true);
+            var preview=Label("",12,343,268,true);
             preview.BackgroundColor=Color.FromRgb(48,47,92);
             preview.Padding=new Thickness(0,9);
             preview.Button(()=>{card.ToggleChristmasPreview();Refresh();Open(false);});
