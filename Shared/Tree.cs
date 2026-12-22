@@ -124,7 +124,7 @@ sealed partial class Card
             Put(Ribbon,V.One,Place(new(0,h/2,0),.099f,h+.012f,size+.01f)*mat);
             Put(Ball,Gold,Place(new(0,h+.048f,0),.061f,.049f,.052f)*mat);
             // One gift at right of tree carries .NET tag on its face turned to camera's left.
-            if(i==7)netTags.Add(Place(new(-size/2-.012f,h*.5f,0),.012f,size*.4f,size*.8f)*mat);
+            if(i==7)netTags.Add(Place(new(-size/2-.008f,h*.5f,0),.0005f,size*.4f,size*.8f)*mat);
             foreach(int side in new[]{-1,1})Put(Bow,Gold,M.CreateScale(.115f,.055f,.114f)*M.CreateRotationZ(side*.43f)*M.CreateTranslation(side*.1f,h+.068f,0)*mat);
         }
     }
