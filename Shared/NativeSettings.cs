@@ -11,6 +11,9 @@ public sealed partial class ChristmasPage
 #endif
 
     double settingsContent;
+    Action windowResized;
+    Action<bool> showSettings;
+    Func<bool> settingsShown;
 
     // Desktop heads and Android set these before creating page. Row hides where unset.
     public static Action<bool> SetFullScreen;
@@ -308,6 +311,18 @@ public sealed partial class ChristmasPage
             fullScreen=real;
             Refresh();
             Save();
+        });
+
+        // Window changed size: full screen may have started or ended by any way
+        // (system button, keys, Esc). Follow it and close settings, same as after its own row.
+        showSettings=Open;
+        settingsShown=()=>panel.IsVisible;
+        windowResized=()=>ReadFullScreen?.Invoke(real=>{
+            if(real==fullScreen)return;
+            fullScreen=real;
+            Refresh();
+            Save();
+            Open(false);
         });
 
         // Panel is as tall as its list, up to room window gives; then list scrolls.

@@ -35,11 +35,11 @@ sealed partial class Card
 #endif
 
     const string Greeting =
-        "Merry Xmas, everyone! Taublast proudly presents .NET SkiaSharp canvas hosting XMAS 2026 3D demo!   "+
-        "Featuring new .NET add-ons for audio and 3D to use with C# inside your apps!   "+
+        "Merry Xmas, everyone! XMAS 2026 DRAWNUI FOR .NET 3D demo on .NET SkiaSharp canvas " +
+        "features new .NET add-ons for audio and 3D to use with C# inside your apps!   "+
         ".NET MAUI, WPF, OpenTK, Blazor, WebAssembly… Desktop, mobile and browser! DEMO CODE in repo!   "+
         " TAP THE CANDLES! Playing 6 TRACKER CHANNELS MIXED IN REAL TIME.   "+
-        "Real-time 3D scene shares graphics context between SkiaSharp and Add3D...   "+
+        "Real-time 3D scene shares graphics context between SkiaSharp and Add3D...   DEMO BY TAUBLAST.   " +
         "Alpha versions of OPEN-SOURCE LIBS coming soon! Merry Christmas to you and your families! LOVE YOU ALL! May all your wishes come true!   ";
     string Greetings;
 

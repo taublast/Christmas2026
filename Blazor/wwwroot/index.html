@@ -105,12 +105,12 @@
         };
         // Full screen can end outside settings (Esc, browser button): keep its switch in step.
         for (const name of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(name, () => {
-            const box = document.querySelector('.xmas-switch input[onchange*="christmasFullScreen"]');
-            if (box) box.checked = christmasIsFullScreen();
+            // Full screen changed by any way: settings close, next open shows real state.
+            document.querySelector('button[aria-label="Close settings"]')?.click();
         });
         matchMedia("(display-mode: fullscreen)").addEventListener("change", () => {
-            const box = document.querySelector('.xmas-switch input[onchange*="christmasFullScreen"]');
-            if (box) box.checked = christmasIsFullScreen();
+            // Full screen changed by any way: settings close, next open shows real state.
+            document.querySelector('button[aria-label="Close settings"]')?.click();
         });
         // Match Cars at startup. Resizing desktop window must not switch presets.
         globalThis.christmasMobile = /Android/i.test(navigator.userAgent) ||
