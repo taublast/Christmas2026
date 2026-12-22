@@ -57,6 +57,7 @@
                     </details>
                 }
             </div>
+            <div class="xmas-note">Build @Build</div>
         </section>
     }
 }
@@ -72,6 +73,9 @@
     bool open;
     System.Threading.Timer refresh;
     CardQuality Q=>settings[level];
+    static readonly string Build=typeof(GraphicsPanel).Assembly
+        .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute),false)
+        .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion??"dev";
     static string Pixels(int size)=>size==0?"Off":size+" px";
 
     protected override void OnInitialized(){
