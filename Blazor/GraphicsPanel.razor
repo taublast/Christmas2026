@@ -32,17 +32,15 @@
                 </div>
                 @if(Scene.DeveloperControls)
                 {
-                    <details open>
-                        <summary>Developer tuning</summary>
                         @if(Scene.CanPreviewChristmas){
                             <button class="xmas-reset" @onclick="Preview">@(Scene.PreviewChristmas?"Restore live countdown":"Preview Christmas · 0")</button>
                         }
-                        <div class="xmas-metrics">
-                            <span>Resolution</span><b>@Mode</b>
-                            <span>Canvas</span><b>@Scene.CanvasSize</b>
-                            <span>3D render</span><b>@Scene.Resolution</b>
-                        </div>
                         @if(ChristmasPage.ResolutionSettings){
+                            <div class="xmas-metrics">
+                                <span>Resolution</span><b>@Mode</b>
+                                <span>Canvas</span><b>@Scene.CanvasSize</b>
+                                <span>3D render</span><b>@Scene.Resolution</b>
+                            </div>
                             <label class="xmas-switch">Adaptive resolution<input type="checkbox" checked="@Q.Adaptive" @onchange="e=>SetAdaptive((bool)e.Value)"/></label>
                             <div @onpointerdown="BeginRange" @onpointerup="EndRange" @onpointercancel="EndRange" @onkeydown="EndRange">
                                 <QualityDial Title="Maximum resolution" Text="@(Q.Base+"%")" Value="Q.Base" Min="25" Step="5" Changed="SetBase"/>
@@ -63,10 +61,8 @@
                         <QualityDial Title="Depth of field" Text="@(Q.Focus+"%")" Value="Q.Focus" Max="150" Step="10" Changed="i=>Apply(Q with {Focus=i})"/>
                         <label class="xmas-switch">Point lights<input type="checkbox" checked="@Q.Lights" @onchange="e=>Apply(Q with {Lights=(bool)e.Value})"/></label>
                         <button class="xmas-reset" @onclick="Reset">Reset @Names[level]</button>
-                    </details>
                 }
             </div>
-            <div class="xmas-note">Build @Build</div>
         </section>
     }
 }
@@ -85,10 +81,6 @@
     System.Threading.Timer refresh;
 
     CardQuality Q=>settings[level];
-
-    static readonly string Build=typeof(GraphicsPanel).Assembly
-        .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute),false)
-        .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion??"dev";
 
     static string Pixels(int size)=>size==0?"Off":size+" px";
 
