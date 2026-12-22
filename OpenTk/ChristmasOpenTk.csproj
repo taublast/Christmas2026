@@ -16,5 +16,9 @@
     <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0.100-rc.1.26567.13" />
     <Content Include="$(CardFonts)" Link="fonts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
     <EmbeddedResource Include="../Maui/appicon.ico" LogicalName="Christmas.ico" />
+    <!-- macOS app bundle parts, copied by dev/mac-opentk-app.sh. -->
+    <None Include="macos/Info.plist" />
+    <None Include="macos/entitlements.plist" />
+    <None Include="macos/appicon.icns" />
   </ItemGroup>
 </Project>

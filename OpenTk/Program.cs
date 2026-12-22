@@ -36,6 +36,9 @@ static class Program
     [STAThread]
     static void Main()
     {
+        // App bundle started from Finder has "/" as current folder: fonts sit beside executable.
+        if(OperatingSystem.IsMacOS())Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+
         Super.UseDrawnUi().ConfigureFonts(f=>f.AddFont("fonts/OpenSans-Regular.ttf","FontText")
             .AddFont("fonts/OpenSans-Semibold.ttf","FontTextTitle")
             .AddFont("fonts/Solstice.ttf","ChristmasDigits")
