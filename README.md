@@ -45,7 +45,7 @@ Interface, with DrawnUI:
 
 1 shared C# project, 4 heads: .NET MAUI (Android, iOS, Mac Catalyst, Windows), WPF, OpenTK and Blazor WebAssembly.
 
-Linux joins when DrawnUI Add3D alpha is released: 3D on Linux ships with it.
+OpenTK head runs on Windows and Linux (x64): `dotnet run -c Release --project OpenTk`.
 
 ## Local builds
 
