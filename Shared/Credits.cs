@@ -17,6 +17,9 @@ public sealed partial class ChristmasPage
     {
         Action activate;
 
+        /// <summary>Label sits in a scrolling list: taps only, no text selection.</summary>
+        public bool InList;
+
         public CardLabel()
         {
             AccessibilityRole=Aria.RoleText;
@@ -79,6 +82,12 @@ public sealed partial class ChristmasPage
 
         public override ISkiaGestureListener ProcessGestures(SkiaGesturesParameters args,GestureEventProcessingInfo info)
         {
+            // Inside a scrolling list a label only takes taps, so drags that start on it scroll list.
+            if(InList){
+                if(args.Type!=TouchActionResult.Tapped||!IsPrimaryPointer(args)||activate==null)return null;
+                activate();
+                return this;
+            }
             if(args.Type==TouchActionResult.Tapped&&!IsPrimaryPointer(args))return this;
             var selection=base.ProcessGestures(args,info);
             if(selection!=null)return selection;
@@ -195,7 +204,7 @@ public sealed partial class ChristmasPage
 
         double topInset=Super.Screen.TopInset;
         if(settingsButton!=null)settingsButton.Margin=new Thickness(0,topInset+6,6,0);
-        if(settingsPanel!=null)settingsPanel.Margin=new Thickness(0,topInset+52,8,0);
+        if(settingsPanel!=null)settingsPanel.Margin=new Thickness(0,topInset+52,8,8+BottomSafe);
         fps.Margin=above?new Thickness(10,topInset+10,0,0):new Thickness(0,0,10,(card.IsPlaying?Math.Ceiling(h*.14):7)+BottomSafe);
 
 #else

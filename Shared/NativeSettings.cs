@@ -32,13 +32,20 @@ public sealed partial class ChristmasPage
         return n.Length!=13?null:new(n[0],n[1],n[2],n[3],n[4],n[5]>0,n[6],n[7],n[8]>0,n[9],n[10]>0,n[11],n[12]);
     }
 
+    /// <summary>Settings panel: every touch inside stays inside, so layers under it never take a drag away from its list.</summary>
+    sealed class Panel : SkiaShape
+    {
+        public override ISkiaGestureListener ProcessGestures(SkiaGesturesParameters args,GestureEventProcessingInfo info)
+            =>base.ProcessGestures(args,info)??this;
+    }
+
     void AddSettings()
     {
         string[] names=["Low","Medium","High","Ultra"];
         var presets=Enumerable.Range(0,4).Select(CardQuality.Preset).ToArray();
         var ranges=new CardQuality[4];
         int level=CardQuality.DefaultLevel;
-        bool syncing=false,effects=false;
+        bool syncing=false;
         // Sweeps, smoke runs and test switches measure stock presets.
         bool keep=!card.Testing&&!card.FixedQuery&&!card.Profiling&&
             !Environment.GetEnvironmentVariables().Keys.Cast<string>().Any(k=>k.StartsWith("CHRISTMAS_"));
@@ -65,25 +72,30 @@ public sealed partial class ChristmasPage
         }
 
         var ink=Color.FromRgb(13,19,42);
-        // Switch rows come first: Full screen where head offers it, then Display FPS.
-        int switches=SetFullScreen==null?1:2;
-        // Rows below switches: Graphics / Effects heading, then dials.
-        int top=switches*38;
 
-        var panel=new SkiaShape{
+        // Every setting sits in one list that scrolls inside panel.
+        // List is one GPU picture over 3D that repaints every frame; it redraws only when a setting changes.
+        var list=new SkiaLayer{
+            UseCache=SkiaCacheType.GPU
+        };
+
+        var scroll=new SkiaScroll{
+            HorizontalOptions=LayoutOptions.Fill,
+            VerticalOptions=LayoutOptions.Fill,
+            Content=list
+        };
+
+        var panel=new Panel{
             WidthRequest=292,
-            HeightRequest=(card.CanPreviewChristmas?354:314)+top,
             CornerRadius=16,
-            Margin=new Thickness(0,52,8,0),
+            Margin=new Thickness(0,52,8,8),
             HorizontalOptions=LayoutOptions.End,
-            VerticalOptions=LayoutOptions.Start,
+            VerticalOptions=LayoutOptions.Fill,
             BackgroundColor=ink.WithAlpha(.97f),
             StrokeColor=Color.FromRgb(89,95,136),
             StrokeWidth=1,
-
-            // Panel sits over 3D that repaints every frame: one picture, redrawn when a setting changes.
-            UseCache=SkiaCacheType.GPU, // !!!
-            IsVisible=false
+            IsVisible=false,
+            Children={scroll}
         };
 
         var dismiss=new SkiaShape{
@@ -131,7 +143,6 @@ public sealed partial class ChristmasPage
 
         button.OnTapped((_,e)=>{if(SkiaControl.IsPrimaryPointer(e.Parameters))Open(!panel.IsVisible);});
         dismiss.OnTapped((_,e)=>{if(SkiaControl.IsPrimaryPointer(e.Parameters))Open(false);});
-        panel.OnTapped((_,_)=>{});
 
 #if IOS && !MACCATALYST
 
@@ -149,9 +160,11 @@ public sealed partial class ChristmasPage
         {
             var label=Caption(text,gold);
             label.FontSize=13;
+            label.InList=true;
+            label.AccessibilityTextSelectable=false;
             label.WidthRequest=width;
             label.Margin=new Thickness(x,y,0,0);
-            panel.Children.Add(label);
+            list.Children.Add(label);
             return label;
         }
 
@@ -174,45 +187,31 @@ public sealed partial class ChristmasPage
             Save();
         }
 
-        void Switch(int row,string title,bool on,Action<bool> change)
+        // Next row's top inside list.
+        int y=6;
+
+        // Text toggle: name at left, gold state at right, whole row taps.
+        void Toggle(string title,Func<string> state,Action change)
         {
-            Label(title,8,13+row*38,150);
-            var toggle=new SkiaSwitch{
-                AccessibilityLabel=title,
-                IsToggled=on,
-                ColorFrameOn=Color.FromRgb(164,149,255),
-                ColorFrameOff=Color.FromRgb(76,82,110),
-                ColorThumbOn=Colors.White,
-                ColorThumbOff=Colors.White,
-                WidthRequest=44,
-                HeightRequest=25,
-                Margin=new Thickness(0,10+row*38,10,0),
-                HorizontalOptions=LayoutOptions.End,
-                VerticalOptions=LayoutOptions.Start
-            };
-            toggle.Toggled+=(_,value)=>change(value);
-            panel.Children.Add(toggle);
+            var hit=Label("",8,y,276);
+            hit.HeightRequest=38;
+            hit.Button(change);
+            var name=Label(title,8,y+10,112);
+            name.InputTransparent=true;
+            var value=Label("",223,y+10,65,true);
+            value.InputTransparent=true;
+            updates.Add(()=>{
+                value.Text=state();
+                hit.AccessibilityLabel=title+", "+value.Text;
+            });
+            y+=38;
         }
 
-        // Both tabs keep these rows.
-        if(SetFullScreen!=null)
-            Switch(0,"Full screen",fullScreen,on=>{fullScreen=on;SetFullScreen(on);Save();Open(false);});
-        Switch(switches-1,"Display FPS",ShowFps,on=>{ShowFps=on;Save();});
+        string OnOff(bool on)=>on?"On":"Off";
 
-        var heading=Label("Graphics",12,13+top,115);
-        var tab=Label("Effects ›",168,6+top,110,true);
-        tab.Padding=new Thickness(0,7);
-        tab.Button(()=>{effects=!effects;Refresh();});
-        updates.Add(()=>{
-            heading.Text=effects?"Effects":"Graphics";
-            tab.Text=effects?"‹ Graphics":"Effects ›";
-        });
-
-        void Dial(int index,string title,int min,int max,int step,Func<int> get,Action<int> change,
-            Func<int,string> format=null,bool second=false)
+        void Dial(string title,int min,int max,int step,Func<int> get,Action<int> change,Func<int,string> format=null)
         {
-            int y=50+top+index*52;
-            var label=Label(title,8,y+11,112);
+            Label(title,8,y+11,112);
             var value=Label("",223,y+11,65,true);
             var dial=new SkiaSlider{
                 AccessibilityLabel=title,
@@ -231,15 +230,15 @@ public sealed partial class ChristmasPage
             };
             dial.EndChanged+=(_,v)=>{
                 int n=Math.Clamp((int)Math.Round(v/step)*step,min,max);
-                if(!syncing&&effects==second&&n!=get())change(n);
+                if(!syncing&&n!=get())change(n);
             };
-            panel.Children.Add(dial);
+            list.Children.Add(dial);
             updates.Add(()=>{
-                label.IsVisible=dial.IsVisible=value.IsVisible=second==effects;
                 int n=get();
                 dial.End=n;
                 value.Text=format?.Invoke(n)??n+"%";
             });
+            y+=52;
         }
 
         void Range(int min,int max)
@@ -249,56 +248,51 @@ public sealed partial class ChristmasPage
             Apply(q with {Minimum=min,Base=max,AutoBudget=false});
         }
 
-        Dial(0,"Quality",0,3,1,()=>level,n=>{level=n;card.Tune(Current());Refresh();Save();},n=>names[n]);
-        Dial(1,"LOD",25,100,5,()=>Current().Lod,n=>Apply(Current() with {Lod=n}));
-        Dial(2,"Minimum",25,100,5,()=>Current().Minimum,n=>Range(n,Math.Max(n,Current().Base)));
-        Dial(3,"Maximum",25,100,5,()=>Current().Base,n=>Range(Math.Min(n,Current().Minimum),n));
+        // Order: window, counter, overall quality, resolution, detail, edges, effects, lights, reset.
+        if(SetFullScreen!=null)
+            Toggle("Full screen",()=>OnOff(fullScreen),()=>{fullScreen=!fullScreen;SetFullScreen(fullScreen);Save();Refresh();Open(false);});
+        Toggle("Display FPS",()=>OnOff(ShowFps),()=>{ShowFps=!ShowFps;Save();Refresh();});
 
-        // Row under dials.
-        int foot=262+top;
-        var adaptive=Label("",8,foot,170,true);
-        adaptive.Padding=new Thickness(0,8);
-        adaptive.Button(()=>{
+        Dial("Quality",0,3,1,()=>level,n=>{level=n;card.Tune(Current());Refresh();Save();},n=>names[n]);
+
+        Toggle("Adaptive",()=>Current().Adaptive?"On":Current().Base==100?"Off":"Fixed "+Current().Base+"%",()=>{
             var q=Current();
             if(q.Adaptive){Range(100,100);return;}
             var range=ranges[level]??CardQuality.Preset(level);
             if(!range.Adaptive)range=CardQuality.Preset(2);
             Apply(q with {Minimum=range.Minimum,Base=range.Base,AutoBudget=range.AutoBudget});
         });
-        updates.Add(()=>{
-            var q=Current();
-            adaptive.Text=q.Adaptive?"Adaptive · On":q.Base==100?"Adaptive · Off":"Fixed "+q.Base+"%";
-            adaptive.IsVisible=!effects;
-        });
-        var reset=Label("Reset",183,foot,96,true);
-        reset.Padding=new Thickness(0,8);
+        Dial("Minimum",25,100,5,()=>Current().Minimum,n=>Range(n,Math.Max(n,Current().Base)));
+        Dial("Maximum",25,100,5,()=>Current().Base,n=>Range(Math.Min(n,Current().Minimum),n));
+        Dial("LOD",25,100,5,()=>Current().Lod,n=>Apply(Current() with {Lod=n}));
+
+        Dial("MSAA",0,4,CardQuality.MsaaStep,()=>Current().Msaa,n=>Apply(Current() with {Msaa=n}),CardQuality.MsaaLabel);
+        // SMAA runs on OpenGL heads only.
+        if(OperatingSystem.IsWindows()||OperatingSystem.IsLinux())
+            Toggle("SMAA",()=>OnOff(Current().Smaa),()=>Apply(Current() with {Smaa=!Current().Smaa}));
+
+        Dial("Depth of field",0,150,10,()=>Current().Focus,n=>Apply(Current() with {Focus=n}));
+        Dial("Bloom",0,150,10,()=>Current().Bloom,n=>Apply(Current() with {Bloom=n}));
+        Dial("Snow opacity",0,100,10,()=>Current().Snow,n=>Apply(Current() with {Snow=n}));
+        Toggle("Point lights",()=>OnOff(Current().Lights),()=>Apply(Current() with {Lights=!Current().Lights}));
+
+        var reset=Label("Reset",8,y,276,true);
+        reset.Padding=new Thickness(0,10);
         reset.Button(()=>{ranges[level]=null;Apply(CardQuality.Preset(level));});
-
-        Dial(0,"Snow opacity",0,100,10,()=>Current().Snow,n=>Apply(Current() with {Snow=n}),second:true);
-        Dial(1,"Depth of field",0,150,10,()=>Current().Focus,n=>Apply(Current() with {Focus=n}),second:true);
-        Dial(2,"Bloom",0,150,10,()=>Current().Bloom,n=>Apply(Current() with {Bloom=n}),second:true);
-        Dial(3,"MSAA",0,4,CardQuality.MsaaStep,()=>Current().Msaa,n=>Apply(Current() with {Msaa=n}),CardQuality.MsaaLabel,true);
-
-        // SMAA runs on OpenGL heads only. Vulkan and Metal heads keep full-width lights toggle.
-        bool smaa=OperatingSystem.IsWindows()||OperatingSystem.IsLinux();
-        if(smaa){
-            var edges=Label("",8,foot,84,true);
-            edges.Padding=new Thickness(0,8);
-            edges.Button(()=>Apply(Current() with {Smaa=!Current().Smaa}));
-            updates.Add(()=>{edges.IsVisible=effects;edges.Text="SMAA · "+(Current().Smaa?"On":"Off");});
-        }
-        var lights=Label("",smaa?94:8,foot,smaa?86:170,true);
-        lights.Padding=new Thickness(0,8);
-        lights.Button(()=>Apply(Current() with {Lights=!Current().Lights}));
-        updates.Add(()=>{lights.IsVisible=effects;lights.Text=(smaa?"Lights · ":"Point lights · ")+(Current().Lights?"On":"Off");});
+        y+=40;
 
         if(card.CanPreviewChristmas){
-            var preview=Label("",12,305+top,268,true);
+            var preview=Label("",12,y+4,268,true);
             preview.BackgroundColor=Color.FromRgb(48,47,92);
             preview.Padding=new Thickness(0,9);
             preview.Button(()=>{card.ToggleChristmasPreview();Refresh();Open(false);});
             updates.Add(()=>preview.Text=card.PreviewChristmas?"Restore live countdown":"Preview Christmas · 0");
+            y+=46;
         }
+
+        // Panel is as tall as its list, up to room window gives; then list scrolls.
+        list.HeightRequest=y+8;
+        panel.MaximumHeightRequest=y+10;
 
         if(keep)card.Tune(Current());
         Refresh();

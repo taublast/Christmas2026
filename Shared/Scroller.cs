@@ -40,7 +40,7 @@ sealed partial class Card
         ".NET MAUI, WPF, OpenTK, Blazor, WebAssembly… Desktop, mobile and browser! DEMO CODE in repo!   "+
         " TAP THE CANDLES! Playing 6 TRACKER CHANNELS MIXED IN REAL TIME.   "+
         "Real-time 3D scene shares graphics context between SkiaSharp and Add3D...   "+
-        "Alpha versions of OPEN-SOURCE MIT libs coming soon! Merry Christmas to you and your families! LOVE YOU ALL! May all your wishes come true!   ";
+        "Alpha versions of OPEN-SOURCE LIBS coming soon! Merry Christmas to you and your families! LOVE YOU ALL! May all your wishes come true!   ";
     string Greetings;
 
     // Multiple spaces are timing gaps in motion. Single spaces preserve source mapping across label wraps.
