@@ -2,7 +2,9 @@
 
 ![Christmas 2026 — DrawnUI tree icon and reindeer beside glowing ornaments. .NET MAUI, WPF, OpenTK and Blazor WebAssembly.](christmas-2026.jpg)
 
-Real-time 3D Christmas countdown built with C#, .NET 11 and DrawnUI. Pan around snowy forest and tap candles to mute or restore individual channels in 6-channel tracker music.
+Real-time 3D Christmas card written in C#. Lit tree, falling snow, reindeer and multi-channel music: all of it .NET 11, drawn on SkiaSharp canvas with DrawnUI. Same code runs in browser with Blazor WebAssembly and as native app on Windows, Android, iOS and Mac.
+
+Pan around snowy forest and tap candles to mute or restore individual channels in 6-channel tracker music.
 
 Open [Christmas2026.slnx](Christmas2026.slnx) in Visual Studio. [Shared](Shared) holds 1 card implementation for Blazor WebAssembly, WPF, OpenTK and MAUI. Edit running text and speed in [Scroller.cs](Shared/Scroller.cs). Edit presets in [Quality.cs](Shared/Quality.cs). [Blazor notes](Blazor/README.md) cover controls, accessibility and profiling.
 
@@ -25,7 +27,7 @@ python -m http.server 47881 --bind 127.0.0.1 --directory Blazor/bin/card/wwwroot
 
 Android targets arm64 Vulkan. Android Medium uses 25–90% adaptive resolution, LOD 50% and 2 warm point lights. Low uses 25–75%, LOD 25% and 1 light. Initial budget of 460,000 pixels only sets starting scale. Preset bounds control subsequent changes. Under load, tree close-up can use 25% while other shots run at 30%. UI stays at full canvas resolution. Debug builds log playback row, LOD, resolution scale, triangles, frame rate and muted channel under ChristmasPerf. Windows Debug builds and OpenTK support playback smoke tests via CHRISTMAS_SMOKE set to absolute result file path.
 
-Open top-right gear during countdown or playback. Use Graphics for quality and resolution, Effects for lighting, bloom, snow, MSAA and depth of field. LOD controls distance where simplified meshes replace full geometry. 100% keeps full geometry. Lower settings switch earlier. Each preset retains its own slider value for current session.
+Open top-right gear during countdown or playback. Display FPS switch at top shows or hides frame rate counter. Use Graphics for quality and resolution, Effects for lighting, bloom, snow, MSAA and depth of field. SMAA switch appears on Windows, Linux and browser. LOD controls distance where simplified meshes replace full geometry. 100% keeps full geometry. Lower settings switch earlier. Each preset retains its own slider value for current session.
 
 ## Credits
 

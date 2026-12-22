@@ -32,7 +32,11 @@ public sealed partial class ChristmasPage : DrawnGame
         Children.Add(loader);
 #endif
     }
+    // Counter starts visible while FPS work goes on. Set false for production.
+    public const bool ShowFpsDefault=true;
+    public bool ShowFps {get=>fps.IsVisible;set=>fps.IsVisible=value;}
     readonly FpsLabel fps=new(){
+            IsVisible=ShowFpsDefault,
             MarkdownEnabled=false,MaxLines=1,
             FontSize=12, FontFamily="FontTextTitle",
             TextColor=InstrumentGold,

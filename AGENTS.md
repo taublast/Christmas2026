@@ -1,7 +1,7 @@
 # Christmas 2026: notes for AI agents
 
-Real-time 3D Christmas card in C#. One shared implementation runs on 6 heads: Blazor WebAssembly, WPF, OpenTK,
-and .NET MAUI for Windows, Android and iOS.
+Real-time 3D Christmas card written in C#, all of it .NET 11. One shared implementation runs on every head:
+Blazor WebAssembly, WPF, OpenTK, and .NET MAUI for Windows, Android, iOS and Mac.
 
 Everything on screen, the 3D world included, ends up in one SkiaSharp canvas: no native controls, no web view,
 no game engine. The app is the same C# on every head; the 3D renderer is a native library inside the NuGet package.

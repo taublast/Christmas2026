@@ -1,4 +1,6 @@
-# Christmas 2026 · C# and DrawnUI Add3D
+# Christmas 2026 · Blazor WebAssembly
+
+Browser head of [Christmas 2026](../README.md): real-time 3D Christmas card written in C#, all of it .NET 11, drawn on SkiaSharp canvas with DrawnUI.
 
 Open in WebGL2 browser. Music and candles are enabled by default. In countdown view, drag horizontally to orbit tree. Pinch or use mouse wheel to zoom from 0.75× to 1.6×. Scripted close-ups keep their own framing. Tap to start tracker sequence. Tap individual candles to mute or unmute. Tap elsewhere to pause music and return to countdown. Tap again to resume. Countdown uses local device clock and switches to greeting on December 25. Next countdown starts December 26.
 
@@ -40,21 +42,23 @@ For visual checks start playback, mute Bell, restore it, then watch through full
 
 ## Graphics settings
 
-Open gear at top right. Quality slider and labels select Low, Medium, High or Ultra. Desktop defaults to High. Android and devices with coarse primary pointer and pixel ratio of 2 or higher default to Medium. Only preset name persists in browser localStorage under xmas3d.graphics. Add ?graphics=medium to override saved preset on load. Temporary developer controls are visible locally by default. Use ?dev=0 for preset-only view. Settings panel stays outside 3D render target.
+Open gear at top right. Display FPS switch at top shows or hides frame rate counter, and browser remembers it under xmas3d.fps. Quality slider and labels select Low, Medium, High or Ultra. Desktop defaults to High. Android and devices with coarse primary pointer and pixel ratio of 2 or higher default to Medium. Preset name persists in browser localStorage under xmas3d.graphics. Add ?graphics=medium to override saved preset on load. Temporary developer controls are visible locally by default. Use ?dev=0 for preset-only view. Settings panel stays outside 3D render target.
 
 | Preset | Maximum | Minimum | LOD | Shadows | Probe | MSAA | Focus blur |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Low | 75% | 40% | 25% | 256 | Off | Off | 50% |
-| Medium | 90% | 45% | 50% | 256 | 32 | Off | 50% |
-| High | 100% | 65% | 75% | 512 | 64 | Off | 50% |
-| Ultra | 100% | 100% | 100% | 1024 | 128 | On | 50% |
+| Low | 75% | 40% | 25% | 256 | Off | Off | 70% |
+| Medium | 90% | 45% | 50% | 256 | 32 | Off | 70% |
+| High | 100% | 65% | 75% | 512 | 64 | Off | 70% |
+| Ultra | 100% | 100% | 100% | 1024 | 128 | 4× | 70% |
+
+Phones use 25% as Minimum on Low and Medium. MSAA offers Off, 2× and 4×. SMAA switch smooths edges after rendering.
 
 LOD changes distance thresholds for branch, bulb, ornament and forest meshes. 100% keeps full meshes. Resolution sliders change render size independently.
 
 - Developer sliders change only selected preset for current session. Reset restores its defaults. Reload clears all developer adjustments. Use preset labels to compare without dragging through intermediate levels.
 - Maximum and Minimum apply to 3D only. Moving either slider past its partner moves both to the edited value. Matching values below 100% pin a fixed scale. Setting Minimum to 100% or switching Adaptive off selects native 100% for both. Switching Adaptive on restores the last open range for that preset. Ultra unlocks to 65–100% when no range was saved. Lower Minimum or raise Maximum to reopen a range manually. Manual bounds start at configured maximum. HUD stays at canvas resolution.
 - Credits.cs draws credits and Back with SkiaRichLabel at full canvas resolution, independent of scene MSAA and render scale. Depth of field adjusts background blur on countdown and credits, and shot-specific blur during playback.
-- Shadows and reflections cannot both be disabled in this build. With both off Chrome reported WebGL framebuffer feedback. Both sliders offer Off in all presets. Disabling last active pass enables other at lowest supported setting. Snow opacity defaults to 80% for every preset and affects falling flakes. Powder on reindeer stays independent.
+- Shadows and reflections cannot both be disabled in this build. With both off Chrome reported WebGL framebuffer feedback. Both sliders offer Off in all presets. Disabling last active pass enables other at lowest supported setting. Snow opacity defaults to 90% for every preset and affects falling flakes. Powder on reindeer stays independent.
 - Profile URLs bypass panel and saved settings. Direct aa and scale options override saved preset.
 
 ## Local performance checks

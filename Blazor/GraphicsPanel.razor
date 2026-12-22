@@ -17,6 +17,7 @@
         <section class="xmas-settings" aria-label="Graphics" @onkeydown="Key">
             <header><b>Graphics</b><button aria-label="Close settings" @onclick="Toggle">×</button></header>
             <div class="xmas-tools">
+                <label class="xmas-switch">Display FPS<input type="checkbox" checked="@Page.ShowFps" @onchange="e=>SetFps((bool)e.Value)"/></label>
                 <QualityDial Title="Quality" Text="@Names[level]" Value="level" Max="3" Changed="SelectLevel"/>
                 <div class="xmas-levels">
                     @for(int i=0;i<Names.Length;i++){
@@ -81,6 +82,10 @@
 
     protected override void OnInitialized(){
         if(Scene.Profiling)return;
+        try{
+            string fps=((IJSInProcessRuntime)JS).Invoke<string>("localStorage.getItem",FpsKey);
+            if(fps!=null)Page.ShowFps=fps=="1";
+        }catch(JSException){ /* Storage may be blocked in embedded browsers. */ }
         if(Scene.FixedQuery){settings[level]=Scene.Quality;return;}
         string saved=null;
         try{saved=((IJSInProcessRuntime)JS).Invoke<string>("localStorage.getItem",StorageKey);}
@@ -90,6 +95,12 @@
         int i=Array.FindIndex(Names,name=>string.Equals(choice,name,StringComparison.OrdinalIgnoreCase));
         if(i>=0)level=i;
         Scene.Tune(Q);
+    }
+    const string FpsKey="xmas3d.fps";
+    void SetFps(bool on){
+        Page.ShowFps=on;
+        try{((IJSInProcessRuntime)JS).InvokeVoid("localStorage.setItem",FpsKey,on?"1":"0");}
+        catch(JSException){ /* Session setting remains usable. */ }
     }
     void SelectLevel(int i){
         EndRange();
