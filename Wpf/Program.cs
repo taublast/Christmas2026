@@ -22,6 +22,13 @@ static class Program
             if(PresentationSource.FromVisual(window)?.CompositionTarget is System.Windows.Interop.HwndTarget target)
                 target.BackgroundColor=night;
         };
+        ChristmasPage.SetFullScreen=on=>window.Dispatcher.BeginInvoke(()=>{
+            // Borderless first, so maximized window covers taskbar.
+            window.WindowState=WindowState.Normal;
+            window.WindowStyle=on?WindowStyle.None:WindowStyle.SingleBorderWindow;
+            window.ResizeMode=on?ResizeMode.NoResize:ResizeMode.CanResize;
+            if(on)window.WindowState=WindowState.Maximized;
+        });
         var page=new ChristmasPage();
         host.Canvas.Content=page;
         var ready=page.PrepareNative();
@@ -35,6 +42,7 @@ static class Program
 #endif
         window.Loaded+=async (_,_)=>{
             page.StartLoop();
+            page.RestoreWindow();
             try {
                 await ready;
 #if DEBUG

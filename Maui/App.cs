@@ -27,6 +27,22 @@ public sealed class App : Microsoft.Maui.Controls.Application
 {
     protected override Window CreateWindow(IActivationState state)
     {
+#if WINDOWS
+        Window shown=null;
+        ChristmasPage.SetFullScreen=on=>MainThread.BeginInvokeOnMainThread(()=>(shown?.Handler?.PlatformView as Microsoft.UI.Xaml.Window)?.AppWindow.SetPresenter(
+            on?Microsoft.UI.Windowing.AppWindowPresenterKind.FullScreen:Microsoft.UI.Windowing.AppWindowPresenterKind.Default));
+#elif ANDROID
+        // Hides status and navigation bars. Swipe from edge shows them briefly.
+        // Switch reports from drawing thread. Window calls belong to main thread.
+        ChristmasPage.SetFullScreen=on=>MainThread.BeginInvokeOnMainThread(()=>{
+            var w=Platform.CurrentActivity?.Window;
+            if(w==null)return;
+            var bars=AndroidX.Core.View.WindowCompat.GetInsetsController(w,w.DecorView);
+            bars.SystemBarsBehavior=AndroidX.Core.View.WindowInsetsControllerCompat.BehaviorShowTransientBarsBySwipe;
+            if(on)bars.Hide(AndroidX.Core.View.WindowInsetsCompat.Type.SystemBars());
+            else bars.Show(AndroidX.Core.View.WindowInsetsCompat.Type.SystemBars());
+        });
+#endif
         var page=new ChristmasPage();
         var canvas=new DrawnUi.Views.Canvas {
             Content=page,RenderingMode=RenderingModeType.Accelerated,Gestures=GesturesMode.Enabled
@@ -41,6 +57,9 @@ public sealed class App : Microsoft.Maui.Controls.Application
         host.SafeAreaEdges=SafeAreaEdges.None;
 #endif
         var window=new Window(host){Title="Christmas 2026"};
+#if WINDOWS
+        shown=window;
+#endif
 #if DEBUG && WINDOWS
         if(Environment.GetEnvironmentVariable("CHRISTMAS_SMOKE")!=null)
             window.X=window.Y=-16000;
@@ -48,6 +67,7 @@ public sealed class App : Microsoft.Maui.Controls.Application
         var ready=page.PrepareNative();
         canvas.Loaded+=async (_,_)=>{
             page.StartLoop();
+            page.RestoreWindow();
             try {
                 await ready;
 #if DEBUG && WINDOWS

@@ -89,6 +89,17 @@
         <button hidden onclick="location.reload()">Retry</button>
     </div>
     <script>
+        globalThis.christmasCanFullScreen = () => {
+            const d = document, e = d.documentElement;
+            return !!((d.fullscreenEnabled && e.requestFullscreen) || (d.webkitFullscreenEnabled && e.webkitRequestFullscreen));
+        };
+        globalThis.christmasIsFullScreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+        globalThis.christmasFullScreen = on => {
+            const d = document, e = d.documentElement;
+            if (on === christmasIsFullScreen()) return;
+            try { on ? (e.requestFullscreen || e.webkitRequestFullscreen).call(e) : (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+            catch { }
+        };
         // Match Cars at startup. Resizing desktop window must not switch presets.
         globalThis.christmasMobile = /Android/i.test(navigator.userAgent) ||
             (matchMedia("(pointer: coarse)").matches && devicePixelRatio >= 2);

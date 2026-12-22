@@ -18,6 +18,10 @@
             <header><b>Graphics</b><button aria-label="Close settings" @onclick="Toggle">×</button></header>
             <div class="xmas-tools">
                 <label class="xmas-switch">Display FPS<input type="checkbox" checked="@Page.ShowFps" @onchange="e=>SetFps((bool)e.Value)"/></label>
+                @if(CanFull){
+                    @* Plain handler: browsers accept full screen only straight from a tap. *@
+                    <label class="xmas-switch">Full screen<input type="checkbox" checked="@Full" onchange="christmasFullScreen(this.checked)"/></label>
+                }
                 <QualityDial Title="Quality" Text="@Names[level]" Value="level" Max="3" Changed="SelectLevel"/>
                 <div class="xmas-levels">
                     @for(int i=0;i<Names.Length;i++){
@@ -97,6 +101,12 @@
         Scene.Tune(Q);
     }
     const string FpsKey="xmas3d.fps";
+    bool Ask(string name){
+        try{return ((IJSInProcessRuntime)JS).Invoke<bool>(name);}
+        catch(JSException){return false;}
+    }
+    bool CanFull=>Ask("christmasCanFullScreen");
+    bool Full=>Ask("christmasIsFullScreen");
     void SetFps(bool on){
         Page.ShowFps=on;
         try{((IJSInProcessRuntime)JS).InvokeVoid("localStorage.setItem",FpsKey,on?"1":"0");}

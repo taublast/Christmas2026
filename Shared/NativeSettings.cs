@@ -6,6 +6,17 @@ public sealed partial class ChristmasPage
 #if IOS && !MACCATALYST
     SkiaShape settingsButton,settingsPanel;
 #endif
+    // Desktop heads and Android set these before creating page. Row hides where unset.
+    public static Action<bool> SetFullScreen;
+    bool fullScreen;
+    /// <summary>Heads call once their window exists, to bring back saved full screen.</summary>
+    public void RestoreWindow(){if(fullScreen)SetFullScreen?.Invoke(true);}
+    static string SettingsFile=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Christmas2026","settings.txt");
+    static string Pack(CardQuality q)=>string.Join(',',q.Base,q.Minimum,q.Shadows,q.Probe,q.Msaa,q.Smaa?1:0,q.Focus,q.Bloom,q.Lights?1:0,q.Snow,q.AutoBudget?1:0,q.Lod,q.LightCount);
+    static CardQuality Unpack(string text){
+        var n=text.Split(',').Select(int.Parse).ToArray();
+        return n.Length!=13?null:new(n[0],n[1],n[2],n[3],n[4],n[5]>0,n[6],n[7],n[8]>0,n[9],n[10]>0,n[11],n[12]);
+    }
     void AddSettings()
     {
         string[] names=["Low","Medium","High","Ultra"];
@@ -13,9 +24,33 @@ public sealed partial class ChristmasPage
         var ranges=new CardQuality[4];
         int level=CardQuality.DefaultLevel;
         bool syncing=false,effects=false;
+        // Sweeps, smoke runs and test switches measure stock presets.
+        bool keep=!card.Testing&&!card.FixedQuery&&!card.Profiling&&
+            !Environment.GetEnvironmentVariables().Keys.Cast<string>().Any(k=>k.StartsWith("CHRISTMAS_"));
+        if(keep)try{
+            foreach(var line in File.ReadAllLines(SettingsFile)){
+                int cut=line.IndexOf('=');
+                if(cut<1)continue;
+                string key=line[..cut],value=line[(cut+1)..];
+                if(key=="level")level=Math.Clamp(int.Parse(value),0,3);
+                else if(key=="fps")ShowFps=value=="1";
+                else if(key=="full")fullScreen=value=="1";
+                else if(key.Length==2&&key[0]=='q'&&key[1] is >='0' and <='3'&&Unpack(value) is {} q)presets[key[1]-'0']=q;
+            }
+        }catch{ /* First launch or unreadable file: stock presets. */ }
+        void Save(){
+            if(!keep)return;
+            try{
+                Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile));
+                File.WriteAllLines(SettingsFile,new[]{"level="+level,"fps="+(ShowFps?1:0),"full="+(fullScreen?1:0)}
+                    .Concat(presets.Select((q,i)=>"q"+i+"="+Pack(q))));
+            }catch{ /* Settings stay for this launch. */ }
+        }
         var ink=Color.FromRgb(13,19,42);
+        // Full screen row sits second and pushes dials down.
+        int shift=SetFullScreen==null?0:38;
         var panel=new SkiaShape{
-            WidthRequest=292,HeightRequest=card.CanPreviewChristmas?392:352,CornerRadius=16,
+            WidthRequest=292,HeightRequest=(card.CanPreviewChristmas?392:352)+shift,CornerRadius=16,
             Margin=new Thickness(0,52,8,0),HorizontalOptions=LayoutOptions.End,VerticalOptions=LayoutOptions.Start,
             BackgroundColor=ink.WithAlpha(.97f),StrokeColor=Color.FromRgb(89,95,136),StrokeWidth=1,
             UseCache=SkiaCacheType.GPU,IsVisible=false
@@ -71,6 +106,7 @@ public sealed partial class ChristmasPage
             presets[level]=q;
             card.Tune(q);
             Refresh();
+            Save();
         }
         var tab=Label("Effects ›",168,6,110,true);
         tab.Padding=new Thickness(0,7);
@@ -81,18 +117,23 @@ public sealed partial class ChristmasPage
             tab.Text=effects?"‹ Graphics":"Effects ›";
         });
         // First row, both tabs.
-        Label("Display FPS",8,51,150);
-        var showFps=new SkiaSwitch{
-            AccessibilityLabel="Display FPS",IsToggled=ShowFps,
-            ColorFrameOn=Color.FromRgb(164,149,255),ColorFrameOff=Color.FromRgb(76,82,110),ColorThumbOn=Colors.White,ColorThumbOff=Colors.White,
-            WidthRequest=44,HeightRequest=25,Margin=new Thickness(0,48,10,0),
-            HorizontalOptions=LayoutOptions.End,VerticalOptions=LayoutOptions.Start
-        };
-        showFps.Toggled+=(_,on)=>ShowFps=on;
-        panel.Children.Add(showFps);
+        void Switch(int row,string title,bool on,Action<bool> change){
+            Label(title,8,51+row*38,150);
+            var toggle=new SkiaSwitch{
+                AccessibilityLabel=title,IsToggled=on,
+                ColorFrameOn=Color.FromRgb(164,149,255),ColorFrameOff=Color.FromRgb(76,82,110),ColorThumbOn=Colors.White,ColorThumbOff=Colors.White,
+                WidthRequest=44,HeightRequest=25,Margin=new Thickness(0,48+row*38,10,0),
+                HorizontalOptions=LayoutOptions.End,VerticalOptions=LayoutOptions.Start
+            };
+            toggle.Toggled+=(_,value)=>change(value);
+            panel.Children.Add(toggle);
+        }
+        Switch(0,"Display FPS",ShowFps,on=>{ShowFps=on;Save();});
+        if(SetFullScreen!=null)
+            Switch(1,"Full screen",fullScreen,on=>{fullScreen=on;SetFullScreen(on);Save();});
         void Dial(int index,string title,int min,int max,int step,Func<int> get,Action<int> change,
             Func<int,string> format=null,bool second=false){
-            int y=88+index*52;
+            int y=88+shift+index*52;
             var label=Label(title,8,y+11,112);
             var value=Label("",223,y+11,65,true);
             var dial=new SkiaSlider{
@@ -113,7 +154,7 @@ public sealed partial class ChristmasPage
                 value.Text=format?.Invoke(n)??n+"%";
             });
         }
-        Dial(0,"Quality",0,3,1,()=>level,n=>{level=n;Apply(Current());},n=>names[n]);
+        Dial(0,"Quality",0,3,1,()=>level,n=>{level=n;card.Tune(Current());Refresh();Save();},n=>names[n]);
         Dial(1,"LOD",25,100,5,()=>Current().Lod,n=>Apply(Current() with {Lod=n}));
         void Range(int min,int max){
             var q=Current();
@@ -122,7 +163,7 @@ public sealed partial class ChristmasPage
         }
         Dial(2,"Minimum",25,100,5,()=>Current().Minimum,n=>Range(n,Math.Max(n,Current().Base)));
         Dial(3,"Maximum",25,100,5,()=>Current().Base,n=>Range(Math.Min(n,Current().Minimum),n));
-        var adaptive=Label("",8,300,170,true);
+        var adaptive=Label("",8,300+shift,170,true);
         adaptive.Padding=new Thickness(0,8);
         adaptive.Button(()=>{
             var q=Current();
@@ -136,7 +177,7 @@ public sealed partial class ChristmasPage
             adaptive.Text=q.Adaptive?"Adaptive · On":q.Base==100?"Adaptive · Off":"Fixed "+q.Base+"%";
             adaptive.IsVisible=!effects;
         });
-        var reset=Label("Reset",183,300,96,true);
+        var reset=Label("Reset",183,300+shift,96,true);
         reset.Padding=new Thickness(0,8);
         reset.Button(()=>{ranges[level]=null;Apply(CardQuality.Preset(level));});
         Dial(0,"Snow opacity",0,100,10,()=>Current().Snow,n=>Apply(Current() with {Snow=n}),second:true);
@@ -146,22 +187,23 @@ public sealed partial class ChristmasPage
         // SMAA runs on OpenGL heads only. Vulkan and Metal heads keep full-width lights toggle.
         bool smaa=OperatingSystem.IsWindows()||OperatingSystem.IsLinux();
         if(smaa){
-            var edges=Label("",8,300,84,true);
+            var edges=Label("",8,300+shift,84,true);
             edges.Padding=new Thickness(0,8);
             edges.Button(()=>Apply(Current() with {Smaa=!Current().Smaa}));
             updates.Add(()=>{edges.IsVisible=effects;edges.Text="SMAA · "+(Current().Smaa?"On":"Off");});
         }
-        var lights=Label("",smaa?94:8,300,smaa?86:170,true);
+        var lights=Label("",smaa?94:8,300+shift,smaa?86:170,true);
         lights.Padding=new Thickness(0,8);
         lights.Button(()=>Apply(Current() with {Lights=!Current().Lights}));
         updates.Add(()=>{lights.IsVisible=effects;lights.Text=(smaa?"Lights · ":"Point lights · ")+(Current().Lights?"On":"Off");});
         if(card.CanPreviewChristmas){
-            var preview=Label("",12,343,268,true);
+            var preview=Label("",12,343+shift,268,true);
             preview.BackgroundColor=Color.FromRgb(48,47,92);
             preview.Padding=new Thickness(0,9);
             preview.Button(()=>{card.ToggleChristmasPreview();Refresh();Open(false);});
             updates.Add(()=>preview.Text=card.PreviewChristmas?"Restore live countdown":"Preview Christmas · 0");
         }
+        if(keep)card.Tune(Current());
         Refresh();
     }
 }

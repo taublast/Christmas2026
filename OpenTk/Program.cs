@@ -44,13 +44,17 @@ static class Program
             Gestures=GesturesMode.Enabled};
         var settings=new NativeWindowSettings{Title="Christmas 2026",ClientSize=Environment.GetEnvironmentVariable("CHRISTMAS_SIZE") is string size?new(int.Parse(size.Split('x')[0]),int.Parse(size.Split('x')[1])):new(1280,800),
             API=ContextAPI.OpenGL,Profile=ContextProfile.Core,APIVersion=new Version(3,3),Icon=Icon()};
+        CardWindow shown=null;
+        ChristmasPage.SetFullScreen=on=>{if(shown!=null)shown.WindowState=on?WindowState.Fullscreen:WindowState.Normal;};
         var page=new ChristmasPage();
         using var window=new CardWindow(settings,canvas,page);
+        shown=window;
         canvas.Content=page;
         Super.ScreenSync=false;
         window.Load+=async ()=>{
             SynchronizationContext.SetSynchronizationContext(new WindowContext());
             page.StartLoop();
+            page.RestoreWindow();
             try{
                 await page.PrepareNative();
                 if(Environment.GetEnvironmentVariable("CHRISTMAS_VSYNC")=="off")window.VSync=OpenTK.Windowing.Common.VSyncMode.Off;

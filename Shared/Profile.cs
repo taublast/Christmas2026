@@ -13,7 +13,10 @@ sealed partial class Card
     int[] modes=[0,128,4,8,16,32,64,1,2,256,512,1024,0,319,318,316,312,304,288,256,0,64,0];
     // Test switches. Browser: query options. Android: adb shell setprop debug.christmas.opts "log=1,play=1,dof=0".
     internal bool AutoPlay;
+    // Test runs keep their own baseline: saved settings stay out.
+    internal bool Testing;
     void TestOptions(string[] options){
+        Testing|=options.Any(o=>o.Contains('='));
         foreach(var o in options){
             if(o.StartsWith("pin=")&&int.TryParse(o[4..],out int pin)){Quality=Quality with {Base=pin,Minimum=pin,AutoBudget=false};FixedQuery=true;}
             if(o.StartsWith("dof=")&&int.TryParse(o[4..],out int dof))Quality=Quality with {Focus=dof};
