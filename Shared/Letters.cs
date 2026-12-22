@@ -74,6 +74,7 @@ public sealed partial class ChristmasPage
     void AddClock()
     {
         title.AccessibilityRole=DrawnUi.Models.Aria.RoleHeading;
+        heading.AccessibilityRole=DrawnUi.Models.Aria.RoleText;
         play.Button(card.ToggleShow);
         for(int i=0;i<channels.Length;i++){
             int channel=i;
@@ -89,7 +90,7 @@ public sealed partial class ChristmasPage
         for(int i=0;i<4;i++){
             digits[i].FontFamily="ChristmasDigits";
             units[i].AccessibilityRole=DrawnUi.Models.Aria.RolePresentation;
-            if(i==3)digits[i].AccessibilityRole=DrawnUi.Models.Aria.RolePresentation; // seconds stay silent
+            digits[i].AccessibilityRole=i<3?DrawnUi.Models.Aria.RoleText:DrawnUi.Models.Aria.RolePresentation; // seconds stay silent
             Children.Add(digits[i]);Children.Add(units[i]);
         }
         foreach(var label in channels){

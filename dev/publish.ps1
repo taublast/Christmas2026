@@ -18,7 +18,7 @@ foreach ($f in 'favicon.ico', 'graphics.css', 'og.jpg') {
     $path = Join-Path $site $f
     if (-not (Test-Path $path)) { continue }
     $v = (Get-FileHash $path -Algorithm SHA256).Hash.Substring(0, 10).ToLower()
-    $html = [regex]::Replace($html, [regex]::Escape($f) + '(\?v=[0-9a-f]+)?(?=")', "$f?v=$v")
+    $html = [regex]::Replace($html, [regex]::Escape($f) + '(\?v=[0-9a-f]+)?(?=")', "${f}?v=$v")
 }
 Set-Content $index $html -NoNewline
 
