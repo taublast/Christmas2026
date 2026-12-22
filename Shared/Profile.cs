@@ -128,7 +128,7 @@ sealed partial class Card
             // Pixel budget chooses initial scale only. Both preset bounds remain reachable.
             // Later resizes (full screen, window drag) keep current scale: frame rate lowers it if needed.
             steadyScale=!Quality.Adaptive||!Quality.AutoBudget?ceiling:
-                !first&&!CardQuality.IsMobile?Math.Clamp(steadyScale,floor,ceiling):
+                !first?Math.Clamp(steadyScale,floor,ceiling):
                 Math.Clamp(MathF.Sqrt((CardQuality.IsMobile?460000:1000000)/pixels),floor,ceiling);
             Add3dSettings.RenderScale=ShotScale();
             settleFrames=CardQuality.IsMobile?8:30;
