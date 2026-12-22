@@ -43,6 +43,8 @@ Interface, with DrawnUI:
 
 1 shared C# project, 4 heads: .NET MAUI (Android, iOS, Mac Catalyst, Windows), WPF, OpenTK and Blazor WebAssembly.
 
+Linux joins when DrawnUI Add3D alpha is released: 3D on Linux ships with it.
+
 ## Local builds
 
 Use .NET 11 and workloads for selected targets. [Directory.Build.props](Directory.Build.props) pins DrawnUI packages and adds C:/Nugets when present. Elsewhere, configure NuGet feed containing matching packages. Add3D packages supply native binaries. For iOS and Mac Catalyst use Mac with Xcode and applicable signing credentials.
@@ -60,7 +62,7 @@ python -m http.server 47881 --bind 127.0.0.1 --directory Blazor/bin/card/wwwroot
 
 Android targets arm64 Vulkan. Android Medium uses 25–90% adaptive resolution, LOD 50% and 2 warm point lights. Low uses 25–75%, LOD 25% and 1 light. Initial budget of 460,000 pixels only sets starting scale. Preset bounds control subsequent changes. Under load, tree close-up can use 25% while other shots run at 30%. UI stays at full canvas resolution. Debug builds log playback row, LOD, resolution scale, triangles, frame rate and muted channel under ChristmasPerf. Windows Debug builds and OpenTK support playback smoke tests via CHRISTMAS_SMOKE set to absolute result file path.
 
-Open top-right gear during countdown or playback. Display FPS switch at top shows or hides frame rate counter. Use Graphics for quality and resolution, Effects for lighting, bloom, snow, MSAA and depth of field. SMAA switch appears on Windows, Linux and browser. LOD controls distance where simplified meshes replace full geometry. 100% keeps full geometry. Lower settings switch earlier. Each preset retains its own slider value for current session.
+Open top-right gear during countdown or playback. Display FPS switch at top shows or hides frame rate counter. Use Graphics for quality presets and level of detail, Effects for lighting, bloom, snow, MSAA and depth of field. SMAA switch appears in OpenTK and browser. LOD controls distance where simplified meshes replace full geometry. 100% keeps full geometry. Lower settings switch earlier. Each preset retains its own slider value for current session.
 
 ## Credits
 
