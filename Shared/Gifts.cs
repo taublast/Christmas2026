@@ -8,16 +8,12 @@ sealed partial class Card
     static readonly Mesh3D[] Wrapping=Enumerable.Range(0,4).Select(_=>Mesh3D.Cuboid(1,1,1)).ToArray();
     static readonly Mesh3D Ribbon=Mesh3D.Cuboid(1,1,1);
 
-    // .NET bauble: place, size and turn that brings its lettering toward camera side of tree.
-    static readonly V NetBall=new(.3f,2.2f,1.44f);
-    const float NetSize=.17f,NetTurn=.42f;
-    M netTag;
+    readonly List<M> netTags=[];
 
     // ".NET" in round-capped strokes on .NET purple: no font needed on any head.
-    // Bauble map wraps around sphere, so lettering repeats on both sides.
-    static Texture3D NetTexture(bool bauble)
+    static Texture3D NetTexture()
     {
-        int w=bauble?512:256,h=bauble?256:128;
+        const int w=256,h=128;
         using var bitmap=new SKBitmap(w,h);
         using var c=new SKCanvas(bitmap);
         c.Clear(new SKColor(81,43,212));
@@ -44,11 +40,7 @@ sealed partial class Card
             c.DrawLine(x+wide/2,top,x+wide/2,top+size,ink);
         }
 
-        if(bauble){
-            Word(w*.25f-78,h/2-28,56);
-            Word(w*.75f-78,h/2-28,56);
-        }
-        else Word(w/2-88,h/2-32,64);
+        Word(w/2-88,h/2-32,64);
         using var image=SKImage.FromBitmap(bitmap);
         return Texture3D.FromImage(image);
     }

@@ -74,15 +74,11 @@ sealed partial class Card
         star=w.Add(Star(),new(1,.49f,.06f),roughness:.24f,coat:.8f);
         poses.Add(M.CreateTranslation(Tip));
 
-        // .NET bauble at front of tree, .NET tag on front gift.
-        int net=w.Add(Ball,V.One,metallic:BaubleMetallic,roughness:BaubleRoughness,coat:1);
-        w.SetMap(net,World3DGl.Map.Base,NetTexture(true),false);
-        w.SetSurface(net,reflection:1,castsShadow:false);
-        poses.Add(M.CreateScale(NetSize)*M.CreateRotationY(NetTurn)*M.CreateTranslation(NetBall));
-        int tag=w.Add(Cube,V.One,roughness:.55f);
-        w.SetMap(tag,World3DGl.Map.Base,NetTexture(false),false);
+        // .NET tags on two front gifts.
+        int tag=w.Add(Cube,V.One,netTags.Count,0,.55f,0);
+        w.SetMap(tag,World3DGl.Map.Base,NetTexture(),false);
         w.SetSurface(tag,castsShadow:false);
-        poses.Add(netTag);
+        poses.AddRange(netTags);
         w.AddGlow(Tip+V.UnitZ*.22f,new(Amber,.74f,2.27f));
         snow=w.AddParticles(default,new(3600,new(15,.42f,8.8f),new(.32f,-1.36f,0),
             new(.24f,.33f,.24f),default,10,.015f,.039f,new(.9f,.94f,1,.82f)));
