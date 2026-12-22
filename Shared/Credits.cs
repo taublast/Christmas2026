@@ -204,7 +204,10 @@ public sealed partial class ChristmasPage
 
         double topInset=Super.Screen.TopInset;
         if(settingsButton!=null)settingsButton.Margin=new Thickness(0,topInset+6,6,0);
-        if(settingsPanel!=null)settingsPanel.Margin=new Thickness(0,topInset+52,8,8+BottomSafe);
+        if(settingsPanel!=null){
+            settingsPanel.Margin=new Thickness(0,topInset+52,8,8+BottomSafe);
+            settingsPanel.MaximumHeightRequest=settingsContent+settingsPanel.Margin.VerticalThickness;
+        }
         fps.Margin=above?new Thickness(10,topInset+10,0,0):new Thickness(0,0,10,(card.IsPlaying?Math.Ceiling(h*.14):7)+BottomSafe);
 
 #else

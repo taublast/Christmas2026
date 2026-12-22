@@ -10,6 +10,8 @@ public sealed partial class ChristmasPage
 
 #endif
 
+    double settingsContent;
+
     // Desktop heads and Android set these before creating page. Row hides where unset.
     public static Action<bool> SetFullScreen;
 
@@ -310,7 +312,9 @@ public sealed partial class ChristmasPage
 
         // Panel is as tall as its list, up to room window gives; then list scrolls.
         list.HeightRequest=y+8;
-        panel.MaximumHeightRequest=y+10;
+        // Maximum height counts margins too.
+        settingsContent=y+10;
+        panel.MaximumHeightRequest=settingsContent+panel.Margin.VerticalThickness;
 
         if(keep)card.Tune(Current());
         Refresh();
