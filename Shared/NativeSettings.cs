@@ -25,8 +25,12 @@ public sealed partial class ChristmasPage
     /// <summary>Heads call once their window exists, to bring back saved full screen.</summary>
     public void RestoreWindow()
     {
+        restored=true;
         if(fullScreen)SetFullScreen?.Invoke(true);
     }
+
+    // Until saved full screen is applied, window state says nothing: do not let it overwrite saved choice.
+    bool restored;
 
     static string SettingsFile=>Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Christmas2026","settings.txt");
@@ -318,7 +322,7 @@ public sealed partial class ChristmasPage
         showSettings=Open;
         settingsShown=()=>panel.IsVisible;
         windowResized=()=>ReadFullScreen?.Invoke(real=>{
-            if(real==fullScreen)return;
+            if(!restored||real==fullScreen)return;
             fullScreen=real;
             Refresh();
             Save();
