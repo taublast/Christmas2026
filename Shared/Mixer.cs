@@ -16,6 +16,7 @@ sealed partial class Card
     // One layout anchors 3D transforms, DrawnUI labels and gesture bounds.
     const float FlameRoom=48;
     float PanelWidth,PanelLeft,PanelTop,TapTop,TapBottom;
+
     internal (double left,double width,double labelY) SetChannels(double w,double h)
     {
         bool bottom=CardQuality.IsMobile;
@@ -30,6 +31,7 @@ sealed partial class Card
         TapBottom=(float)((top+(104+FlameRoom)*unit)/h);
         return (left,width,top+(92+FlameRoom)*unit);
     }
+
     // Camera-mounted candles keep their warm highlights through every camera cut.
     static Texture3D CandleFinish(bool brass)
     {
@@ -93,6 +95,7 @@ sealed partial class Card
             for(int j=0;j<count;j++)poses.Add(M.Identity);
             return id;
         }
+
         var wax=Mesh3D.LatheSmooth([(0,-1),(.93f,-1),(1,-.94f),(1,.89f),(.91f,1),(.72f,.97f),(.45f,.87f),(0,.86f)],28);
         var flame=Mesh3D.LatheSmooth([(0,0),(.7f,.04f),(1,.19f),(.96f,.38f),(.74f,.62f),(.44f,.83f),(.22f,.96f),(0,1)],24);
         var baseRing=Mesh3D.Lathe([(0,-1),(.78f,-1),(.84f,-.8f),(.81f,-.62f),
@@ -105,11 +108,14 @@ sealed partial class Card
         w.SetMap(brass,World3DGl.Map.Base,CandleFinish(true),false);
         Add(Pole,new(.026f,.009f,.005f),6);
         var feather=FlameFalloff();
-        void Flame(V color){
+
+        void Flame(V color)
+        {
             int id=Add(flame,color,6);
             w.SetMap(id,World3DGl.Map.Base,feather,false);
             w.SetSurface(id,unlit:true,receivesShadow:false,castsShadow:false,alphaBlend:true);
         }
+
         Flame(new(1.35f,.33f,.018f));
         Flame(new(1.5f,1.27f,.61f));
         Add(MeltedRim(),new V(.98f,.89f,.74f)*waxBrightness,6);
@@ -126,12 +132,14 @@ sealed partial class Card
             }
         }
     }
+
     internal void ToggleCredits()
     {
         if(playing)return;
         showCredits=!showCredits;
         UpdateCredits();
     }
+
     internal void ToggleChannel(int ch)
     {
         if(!ShowChannels)return;
@@ -144,6 +152,7 @@ sealed partial class Card
         }
         UpdateCredits();
     }
+
     public void Tap(float x,float y)
     {
         if(!playing && (showCredits || (y>.90f && x<Min(.27f,.12f/aspect)))){
@@ -157,6 +166,7 @@ sealed partial class Card
         }
         ToggleShow();
     }
+
     void WickSmoke(int channel,float x,float scale,in M panel,in M camera)
     {
         float elapsed=clock-extinguishedAt[channel];

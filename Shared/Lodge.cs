@@ -8,13 +8,18 @@ sealed partial class Card
     {
         var frame=M.CreateRotationY(angle)*M.CreateTranslation(origin);
         V timber=new(.16f,.063f,.024f),dark=new(.037f,.014f,.011f),window=new(1,.48f,.09f);
+
         void Box(V p,float x,float y,float z,V col,bool lit=false) =>
             Put(Cube,col,Place(p,x,y,z)*frame,lit);
+
         void Log(V a,V b,float r)=>Put(Pole,timber,SpanBetween(a,b,r)*frame);
-        void Lamp(V p,float size){
+
+        void Lamp(V p,float size)
+        {
             Put(Bulb,window,Place(p,.039f,.051f,.039f)*frame,true);
             w.AddGlow(V.Transform(p,frame),new(Amber,.9f,size));
         }
+
         Box(new(0,.78f,0),4.8f,3.2f,3.77f,dark);
         for(int j=-4;j<22;j++){
             float y=.203f*j,x=Max(.11f,2.5f-Max(0,y-2.39f)*1.26f);
@@ -34,7 +39,9 @@ sealed partial class Card
             }
             Box(new(side*2.19f,1.02f,2.28f),.155f,2.52f,.155f,dark);
         }
-        void Window(float x,float y,float size){
+
+        void Window(float x,float y,float size)
+        {
             Box(new(x,y,2),size+.14f,size+.19f,.16f,dark);
             Box(new(x,y,2.09f),size,size,.045f,window,true);
             Box(new(x,y,2.13f),.048f,size,.066f,dark);
@@ -42,6 +49,7 @@ sealed partial class Card
             Box(new(x,y-size*.56f,2.15f),size+.2f,.078f,.23f,Powder);
             w.AddGlow(V.Transform(new V(x,y,2.21f),frame),new(Amber,.42f,2.9f*size));
         }
+
         Window(0,3.04f,.79f);Window(-1.4f,1.32f,.92f);Window(1.4f,1.32f,.92f);
         Box(new(0,.85f,2),1,1.94f,.24f,dark);
         Box(new(0,1.34f,2.13f),.62f,.54f,.05f,window,true);

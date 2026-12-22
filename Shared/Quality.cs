@@ -6,18 +6,30 @@ internal sealed record CardQuality(int Base,int Minimum,int Shadows,int Probe,
     int Msaa=0,bool Smaa=false,int Focus=70,int Bloom=40,bool Lights=true,int Snow=90,bool AutoBudget=true,int Lod=75,int LightCount=5)
 {
     public const int HighMsaa=0,MsaaStep=2;
+
     public static string MsaaLabel(int samples)=>samples==0?"Off":samples+"×";
+
     public float BloomStrength=>Bloom*.01f*.39f;
+
     public bool Adaptive=>Minimum<Base;
+
 #if ANDROID || (IOS && !MACCATALYST)
+
     public static bool IsMobile=>true;
+
 #elif CHRISTMAS_NATIVE
+
     public static bool IsMobile=>false;
+
 #else
+
     public static bool IsMobile {get;}=System.Runtime.InteropServices.JavaScript.JSHost.GlobalThis
         .GetPropertyAsBoolean("christmasMobile");
+
 #endif
+
     public static int DefaultLevel=>IsMobile?1:2;
+
     public static CardQuality Preset(int level)=>level switch {
         0 when IsMobile=>new(75,25,256,0,Lod:25,LightCount:1),
         1 when IsMobile=>new(90,25,256,32,Lod:50,LightCount:2),
@@ -32,9 +44,12 @@ sealed partial class Card
 {
     public bool DeveloperControls {get;private set;}
     public bool FixedQuery {get;private set;}
+
     public bool Profiling=>profile;
+
     public CardQuality Quality {get;private set;}=CardQuality.Preset(CardQuality.DefaultLevel);
     CardQuality applied;
+
     public void Tune(CardQuality settings)
     {
         if(profile||settings==Quality)return;
@@ -72,5 +87,6 @@ sealed partial class Card
             return $"{MathF.Round(measuredWidth*scale)} × {MathF.Round(measuredHeight*scale)}  ·  {scale:P0}";
         }
     }
+
     public string CanvasSize=>$"{measuredWidth} × {measuredHeight}";
 }

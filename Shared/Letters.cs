@@ -18,11 +18,15 @@ sealed partial class Card
         using var stream=typeof(Card).Assembly.GetManifestResourceStream("Christmas."+path);
         return SKTypeface.FromStream(stream);
     }
+
     bool showCredits;
     public event Action<bool,bool> CreditsChanged;
+
     void UpdateCredits()=>CreditsChanged?.Invoke(!playing,showCredits);
+
     internal bool CanPreviewChristmas {get;private set;}
     internal bool PreviewChristmas {get;private set;}
+
     internal void ToggleChristmasPreview()
     {
         if(!CanPreviewChristmas)return;
@@ -33,10 +37,15 @@ sealed partial class Card
         }
         Update();
     }
+
     internal bool ShowClock=>!showCredits&&(PreviewChristmas||!playing||(!profile&&lastRow>=192));
+
     internal bool IsPlaying=>playing;
+
     internal bool ShowChannels=>withCandles&&playing;
+
     internal bool ChannelMuted(int i)=>muted[i];
+
     internal bool FixedDigits=>checkDigits;
 }
 
@@ -49,7 +58,11 @@ public sealed partial class ChristmasPage
         title.TextColor=Color.Parse("#FFD374");
         title.GradientByLines=true;
         title.FillGradient=new SkiaGradient{
-            Type=GradientType.Linear,StartXRatio=0,StartYRatio=0,EndXRatio=0,EndYRatio=1,
+            Type=GradientType.Linear,
+            StartXRatio=0,
+            StartYRatio=0,
+            EndXRatio=0,
+            EndYRatio=1,
             Colors=[Color.Parse("#FFAC39"),Color.Parse("#FFE79B"),Color.Parse("#FFBC60"),
                     Color.Parse("#E69EDB"),Color.Parse("#AB8BFF")],
             ColorPositions=[0,.28,.47,.65,.85]
@@ -58,11 +71,17 @@ public sealed partial class ChristmasPage
 
     readonly CardLabel heading=Caption("C O U N T D O W N   T O"), title=Caption("Christmas"),
         wish=Caption("To our .NET community!"),play=Caption(StartPrompt);
+
 #if IOS && !MACCATALYST
+
     const string StartPrompt="PAN TO MOVE\u2002-\u2002TAP TO START";
+
 #else
+
     const string StartPrompt="PAN TO MOVE - TAP TO START";
+
 #endif
+
     readonly SkiaRichLabel[] digits=[Caption("00",true),Caption("00",true),Caption("00",true),Caption("00",true)];
     readonly SkiaRichLabel[] units=[Caption("DAYS"),Caption("HOURS"),Caption("MINUTES"),Caption("SECONDS")];
     static readonly string[] Channels=["BELL","BASS","ARP","BEAT","ECHO","CHIP"];
@@ -104,12 +123,14 @@ public sealed partial class ChristmasPage
     {
         double s=clockScale=portrait?Math.Min(w/555,h/1030):Math.Min(w/1430,h/890);
         double x=w*(portrait?.5:.206),y=h*(portrait?.205:.247);
+
         void Line(SkiaRichLabel label,double center,double top,double width,double size)
         {
             label.Margin=new Thickness(Math.Round(center-width/2),Math.Round(top),0,0);
             label.WidthRequest=Math.Round(width);
             label.FontSize=Math.Round(size);
         }
+
         Line(heading,x,y-149*s,485*s,Math.Max(10,17*s));
         Line(title,x,y-124*s,535*s,128*s);
         Line(wish,x,y+49*s,500*s,32*s);

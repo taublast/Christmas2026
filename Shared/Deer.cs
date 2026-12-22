@@ -10,7 +10,9 @@ sealed partial class Card
     // and uint indices. Read its views directly into World3D instance data.
     int deerId,eyes,headId,bodyFur;
     float nextShake=6,shakeStart=-10,side=1;
-    M NeckMotion(){
+
+    M NeckMotion()
+    {
         if(!profile&&clock>=nextShake){
             shakeStart=clock;
             nextShake=clock+8+Random.Shared.NextSingle()*10;
@@ -19,12 +21,16 @@ sealed partial class Card
         return ShakePose(clock-shakeStart,side);
     }
 
-    static M ShakePose(float t,float side){
+    static M ShakePose(float t,float side)
+    {
         if(t<0||t>=1.46f)return M.Identity;
-        static float Ease(float x){
+
+        static float Ease(float x)
+        {
             x=Math.Clamp(x,0,1);
             return x*x*(3-2*x);
         }
+
         float dip=Ease(t/.35f)*(1-Ease((t-.87f)/.59f));
         float u=Math.Clamp((t-.26f)/.79f,0,1);
         float wave=side*Ease(u*6)*(1-Ease((u-.5f)*2));
@@ -35,6 +41,7 @@ sealed partial class Card
         var joint=new V(0,.165f,.385f);
         return M.CreateTranslation(-joint)*M.CreateFromYawPitchRoll(yaw,pitch,roll)*M.CreateTranslation(joint);
     }
+
     void Reindeer(World3DGl w)
     {
         using var stream=typeof(Card).Assembly.GetManifestResourceStream("Christmas.Reindeer.glb");
@@ -46,11 +53,14 @@ sealed partial class Card
         var views=json.RootElement.GetProperty("bufferViews");
         reader.ReadUInt64();
         var origin=stream.Position;
-        byte[] Read(int i){
+
+        byte[] Read(int i)
+        {
             var view=views[i];
             stream.Position=origin+view.GetProperty("byteOffset").GetInt32();
             return reader.ReadBytes(view.GetProperty("byteLength").GetInt32());
         }
+
         var v=MemoryMarshal.Cast<byte,V>(Read(0));
         var n=MemoryMarshal.Cast<byte,V>(Read(1));
         var uv=MemoryMarshal.Cast<byte,Vector2>(Read(2));
@@ -72,13 +82,17 @@ sealed partial class Card
                 }
             }
         }
+
         // Overlap tapered neck ends so rotation never opens a slit in the coat.
         static float Neck(V p)=>p.Y+.36f*p.Z-.285f;
+
         List<V> hair=[],normals=[];
         List<Vector2> colors=[];
         List<uint> triangles=[],tufts=[];
         Random random=new(37);
+
         float Rand()=>random.NextSingle();
+
         for(int q=0;q<idx.Length;q+=3){
             int i=(int)idx[q],j=(int)idx[q+1],k=(int)idx[q+2];
             var mid=(v[i]+v[j]+v[k])/3;
@@ -118,6 +132,7 @@ sealed partial class Card
                 strand.Add(start);strand.Add(start+1);strand.Add(start+2);
             }
         }
+
         var body=v.ToArray();var head=v.ToArray();
         for(int i=0;i<v.Length;i++){
             float offset=Neck(v[i]);
@@ -130,17 +145,22 @@ sealed partial class Card
         using var linear=new SKBitmap(image.Width,image.Height);
         using var canvas=new SKCanvas(linear);
         using var filter=SKColorFilter.CreateSrgbToLinearGamma();
-        using var ink=new SKPaint{ColorFilter=filter};
+        using var ink=new SKPaint{
+            ColorFilter=filter
+        };
         canvas.DrawImage(image,0,0,new SKSamplingOptions(SKFilterMode.Nearest),ink);
         using var tex=SKImage.FromBitmap(linear);
         var pigment=Texture3D.FromImage(tex);
         var rough=Texture3D.Decode(Read(5));
         var detail=Texture3D.Decode(Read(6));
-        void Maps(int id){
+
+        void Maps(int id)
+        {
             w.SetMap(id,World3DGl.Map.Base,pigment,false);
             w.SetMap(id,World3DGl.Map.MetalRoughness,rough,false);
             w.SetMap(id,World3DGl.Map.Normal,detail,false);
         }
+
         Maps(deerId);
         V pos=new(3.04f,0,1.08f);
         var model=M.CreateTranslation(0,.945f,0)*M.CreateScale(1.61f)*M.CreateRotationY(-.88f)
@@ -166,8 +186,10 @@ sealed partial class Card
         Antlers(w,model,v,n,rack);
         Settle(w,model,powder);
         eyes=w.Count;
+
         // Layered cornea, pupil and tiny warm reflections in model space.
-        void Pair(V color,V center,V radii,bool shine=false){
+        void Pair(V color,V center,V radii,bool shine=false)
+        {
             int id=w.Add(Ellipsoid,color,2,roughness:.15f,coat:1,coatRoughness:.08f);
             w.SetSurface(id,unlit:shine,castsShadow:false);
             if(!shine){w.SetSurface(id,reflection:.85f,castsShadow:false);w.SetReceiver(id,false,.93f);}
@@ -176,6 +198,7 @@ sealed partial class Card
                 poses.Add(M.CreateScale(radii)*M.CreateTranslation(center)*socket*model);
             }
         }
+
         Pair(new(.04f,.013f,.006f),new(0,0,-.003f),new(.016f,.0105f,.010f));
         Pair(new(.001f,.001f,.003f),new(0,0,.005f),new(.011f,.0065f,.003f));
         Pair(new(1,.78f,.45f),new(-.004f,.003f,.008f),new(.00165f),true);

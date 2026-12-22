@@ -99,6 +99,8 @@
             if (on === christmasIsFullScreen()) return;
             try { on ? (e.requestFullscreen || e.webkitRequestFullscreen).call(e) : (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
             catch { }
+            // Settings close once screen mode changes.
+            document.querySelector(".xmas-settings header button")?.click();
         };
         // Match Cars at startup. Resizing desktop window must not switch presets.
         globalThis.christmasMobile = /Android/i.test(navigator.userAgent) ||

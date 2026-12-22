@@ -5,20 +5,27 @@ public sealed partial class ChristmasPage
 {
     // Draw text at canvas density, independent of World3D render scale and bloom.
     readonly SkiaShape creditsPanel=new(){
-        IsVisible=false, InputTransparent=true, CornerRadius=18,
+        IsVisible=false,
+        InputTransparent=true,
+        CornerRadius=18,
         BackgroundColor=Color.FromRgb(7,12,34).WithAlpha(.78f),
-        HorizontalOptions=LayoutOptions.Start,VerticalOptions=LayoutOptions.Start
+        HorizontalOptions=LayoutOptions.Start,
+        VerticalOptions=LayoutOptions.Start
     };
+
     class CardLabel : SkiaRichLabel
     {
         Action activate;
+
         public CardLabel()
         {
             AccessibilityRole=Aria.RoleText;
             this.OnContextMenu((label,e)=>label.OpenCopyMenu(e));
             AccessibilityTextSelectable=true;
         }
+
         DrawnUi.Views.PopupId copyMenu;
+
         bool OpenCopyMenu(ContextMenuEventArgs e)
         {
             // Touch selection already has DrawnUI’s inline Copy button.
@@ -28,11 +35,18 @@ public sealed partial class ChristmasPage
             if(string.IsNullOrEmpty(selected))selected=SelectedText;
             canvas.ClosePopupWindow(copyMenu);
             var copy=new SkiaShape {
-                CornerRadius=7,HorizontalOptions=LayoutOptions.Fill,Padding=new Thickness(14,9),
-                AccessibilityRole=Aria.RoleMenuItem,AccessibilityLabel="Copy",AccessibilityCanInteract=true,
+                CornerRadius=7,
+                HorizontalOptions=LayoutOptions.Fill,
+                Padding=new Thickness(14,9),
+                AccessibilityRole=Aria.RoleMenuItem,
+                AccessibilityLabel="Copy",
+                AccessibilityCanInteract=true,
                 Children={new SkiaRichLabel("Copy"){
-                    FontFamily="FontTextTitle",FontSize=15,TextColor=Color.FromRgb(255,247,229),
-                    AccessibilityRole=Aria.RolePresentation,InputTransparent=true
+                    FontFamily="FontTextTitle",
+                    FontSize=15,
+                    TextColor=Color.FromRgb(255,247,229),
+                    AccessibilityRole=Aria.RolePresentation,
+                    InputTransparent=true
                 }}
             }.OnHovered((item,on)=>item.BackgroundColor=on?Color.FromRgb(44,58,84):Colors.Transparent)
              .OnTapped((item,tap)=>{
@@ -41,20 +55,28 @@ public sealed partial class ChristmasPage
                  canvas.ClosePopupWindow(copyMenu);
              });
             copyMenu=canvas.OpenPopupWindow(new SkiaShape {
-                WidthRequest=140,Padding=new Thickness(4),CornerRadius=10,
-                BackgroundColor=Color.FromRgb(12,21,40),StrokeColor=Color.FromRgb(88,104,139),StrokeWidth=1,
-                AccessibilityRole=Aria.RoleMenu,AccessibilityLabel="Text",
+                WidthRequest=140,
+                Padding=new Thickness(4),
+                CornerRadius=10,
+                BackgroundColor=Color.FromRgb(12,21,40),
+                StrokeColor=Color.FromRgb(88,104,139),
+                StrokeWidth=1,
+                AccessibilityRole=Aria.RoleMenu,
+                AccessibilityLabel="Text",
                 Children={copy}
             },e.Location);
             return true;
         }
+
         public void Button(Action action)
         {
             activate=action;
             AccessibilityRole=Aria.RoleButton;
             AccessibilityCanInteract=true;
         }
+
         public override void OnAccessibilityActivated()=>activate?.Invoke();
+
         public override ISkiaGestureListener ProcessGestures(SkiaGesturesParameters args,GestureEventProcessingInfo info)
         {
             if(args.Type==TouchActionResult.Tapped&&!IsPrimaryPointer(args))return this;
@@ -67,15 +89,21 @@ public sealed partial class ChristmasPage
             return args.Type==TouchActionResult.Down?this:null;
         }
     }
+
     static CardLabel Caption(string text,bool gold=false)=>new(){
-        MarkdownEnabled=false,Text=text,FontFamily="FontTextTitle",
+        MarkdownEnabled=false,
+        Text=text,
+        FontFamily="FontTextTitle",
         TextColor=gold?Color.FromRgb(255,211,126):Color.FromRgb(255,247,229),
         HorizontalTextAlignment=DrawTextAlignment.Center,
-        HorizontalOptions=LayoutOptions.Start,VerticalOptions=LayoutOptions.Start,
+        HorizontalOptions=LayoutOptions.Start,
+        VerticalOptions=LayoutOptions.Start,
         AccessibilityTextSelectable=true
     };
+
     readonly CardLabel creditsLink=Caption("ABOUT"),readLink=Caption("READ SCROLLER"), transcript=Caption("");
     bool reading;
+
     void ShowCredits(bool open,bool read)
     {
         reading=open&&read;
@@ -87,15 +115,22 @@ public sealed partial class ChristmasPage
         foreach(var (label,_,_) in creditLines)label.IsVisible=open&&!reading;
         LayoutCredits();
     }
+
     readonly (SkiaRichLabel label,int top,int size)[] creditLines=[
         (Caption("B U I L T   W I T H",true),22,14),
         (Caption("DrawnUI Add3D"),47,40),
         (Caption("DrawnUI Audio   /   6-channel tracker"),115,20),
+
 #if CHRISTMAS_NATIVE
+
         (Caption("C#   /   "+Card.Host),154,18),
+
 #else
+
         (Caption("C#   /   Blazor WebAssembly   /   WebGL2"),154,18),
+
 #endif
+
         (Caption("Snow particles   /   Bloom   /   Depth of field"),190,18),
         (Caption("Reindeer   /   Mint   /   CC0",true),239,16)
     ];
@@ -130,12 +165,15 @@ public sealed partial class ChristmasPage
         };
     }
 
-
     internal static double BottomSafe =>
 #if IOS && !MACCATALYST
+
         Super.Screen.BottomInset;
+
 #else
+
         0;
+
 #endif
 
     protected override void OnLayoutChanged()
@@ -143,6 +181,7 @@ public sealed partial class ChristmasPage
         base.OnLayoutChanged();
         LayoutCredits();
     }
+
     void LayoutCredits()
     {
         double w=MeasuredSize.Units.Width,h=MeasuredSize.Units.Height;
@@ -151,14 +190,20 @@ public sealed partial class ChristmasPage
         card.LayoutScroller(w,h-BottomSafe,portrait);
         bool above=CardQuality.IsMobile&&card.ShowChannels;
         fps.HorizontalOptions=fps.VerticalOptions=above?LayoutOptions.Start:LayoutOptions.End;
+
 #if IOS && !MACCATALYST
+
         double topInset=Super.Screen.TopInset;
         if(settingsButton!=null)settingsButton.Margin=new Thickness(0,topInset+6,6,0);
         if(settingsPanel!=null)settingsPanel.Margin=new Thickness(0,topInset+52,8,0);
         fps.Margin=above?new Thickness(10,topInset+10,0,0):new Thickness(0,0,10,(card.IsPlaying?Math.Ceiling(h*.14):7)+BottomSafe);
+
 #else
+
         fps.Margin=above?new Thickness(10,10,0,0):new Thickness(0,0,10,(card.IsPlaying?Math.Ceiling(h*.14):7)+BottomSafe);
+
 #endif
+
         double scale=Math.Min(portrait?w*.93/460:w*.355/460,h*(portrait?.325:.39)/284);
         double width=460*scale;
         double x=Math.Round((portrait?.5:.206)*w-width/2);

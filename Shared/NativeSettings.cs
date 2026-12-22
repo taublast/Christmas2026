@@ -190,7 +190,7 @@ public sealed partial class ChristmasPage
 
         // Both tabs keep these rows.
         if(SetFullScreen!=null)
-            Switch(0,"Full screen",fullScreen,on=>{fullScreen=on;SetFullScreen(on);Save();});
+            Switch(0,"Full screen",fullScreen,on=>{fullScreen=on;SetFullScreen(on);Save();Open(false);});
         Switch(switches-1,"Display FPS",ShowFps,on=>{ShowFps=on;Save();});
 
         var heading=Label("Graphics",12,13+top,115);

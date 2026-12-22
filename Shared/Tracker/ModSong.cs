@@ -20,9 +20,13 @@ public sealed class ModSong
     public const int SampleRate = 8363;
 
     public required string Title { get; init; }
+
     public required int Channels { get; init; }
+
     public required Instrument?[] Instruments { get; init; } // index 1..31; 0 = none
+
     public required Cell[][] Patterns { get; init; }         // [pattern][row * Channels + channel]
+
     public required int[] Order { get; init; }
 
     public Cell this[int pattern, int row, int channel] => Patterns[pattern][row * Channels + channel];
@@ -87,7 +91,13 @@ public sealed class ModSong
             at += frames;
         }
 
-        return new ModSong { Title = Text(data, 0, 20), Channels = channels, Instruments = instruments, Patterns = patterns, Order = order };
+        return new ModSong {
+            Title = Text(data, 0, 20),
+            Channels = channels,
+            Instruments = instruments,
+            Patterns = patterns,
+            Order = order
+        };
     }
 
     static int Word(byte[] d, int at) => (d[at] << 8) | d[at + 1];

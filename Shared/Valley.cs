@@ -8,6 +8,7 @@ sealed partial class Card
 {
     static readonly V Powder=new(.117f,.164f,.27f),Bark=new(.072f,.026f,.017f);
     static readonly Mesh3D Pole=Mesh3D.Lathe([(0,-.5f),(1,-.5f),(1,.5f),(0,.5f)],10);
+
     static M SpanBetween(V a,V b,float radius)
     {
         var d=b-a;
@@ -16,8 +17,10 @@ sealed partial class Card
         var c=(a+b)*.5f;
         return new(x.X,x.Y,x.Z,0,d.X,d.Y,d.Z,0,z.X,z.Y,z.Z,0,c.X,c.Y,c.Z,1);
     }
+
     // Own mesh so level of detail never swaps in the coarse distant ball: the moon is always far and its outline is the whole look.
     static readonly Mesh3D Moon=Mesh3D.LatheSmooth(Enumerable.Range(0,33).Select(i=>(Max(0,Sin(i*PI/32)),-Cos(i*PI/32))).ToArray(),96);
+
     static Mesh3D Grid(int nx,int nz,Func<float,float,V> sample)
     {
         var v=new V[(nx+1)*(nz+1)];var n=new V[v.Length];var uv=new Vector2[v.Length];
@@ -26,16 +29,20 @@ sealed partial class Card
             int a=j*(nx+1)+i;
             uv[a]=new((float)i/nx,(float)j/nz);v[a]=sample(uv[a].X,uv[a].Y);
             if(i*j==0)continue;
-            void Tri(int p,int q,int r){
+
+            void Tri(int p,int q,int r)
+            {
                 indices[k++]=(uint)p;indices[k++]=(uint)q;indices[k++]=(uint)r;
                 V norm=V.Cross(v[q]-v[p],v[r]-v[p]);
                 n[p]+=norm;n[q]+=norm;n[r]+=norm;
             }
+
             Tri(a,a-1,a-nx-1);Tri(a-1,a-nx-2,a-nx-1);
         }
         for(int i=0;i<n.Length;i++)n[i]=V.Normalize(n[i]);
         return Mesh3D.FromIndexed(v,n,indices,uv);
     }
+
     static float Snow(float x,float z)
     {
         float d=Sqrt(x*x+z*z);
@@ -44,6 +51,7 @@ sealed partial class Card
         return -.025f+leveling*Min(1,Max(0,d-3)*.16f)*(.49f+roll)+.014f*Sin(x*5)*Cos(z*4)
             +Max(0,d-15)*(.21f+.12f*Cos(.21f*x)*Sin(.26f*z));
     }
+
     void Valley(World3DGl w)
     {
         // Celestial sphere, individual luminous stars, moon and layered distant ridges.
@@ -54,7 +62,10 @@ sealed partial class Card
             using var shader=SKShader.CreateLinearGradient(new(0,0),new(0,1024),
                 [new(1,2,7),new(5,6,28),new(13,21,102),new(123,84,242),new(128,114,244)],
                 [0,.37f,.435f,.49f,1],SKShaderTileMode.Clamp);
-            using var p=new SKPaint{Shader=shader};c.DrawPaint(p);
+            using var p=new SKPaint{
+                Shader=shader
+            };
+            c.DrawPaint(p);
             using var image=SKImage.FromBitmap(b);w.SetMap(sky,World3DGl.Map.Base,Texture3D.FromImage(image),false);
         }
         w.SetSurface(sky,unlit:true,doubleSided:true,castsShadow:false,receivesShadow:false);poses.Add(M.Identity);
@@ -72,7 +83,10 @@ sealed partial class Card
             using var gradient=SKShader.CreateRadialGradient(new(128,128),128,
                 [new(165,201,255,220),new(134,179,255,125),new(86,130,249,49),new(60,97,229,13),new(41,59,150,0)],
                 [0,.16f,.31f,.57f,1],SKShaderTileMode.Clamp);
-            using var brush=new SKPaint{Shader=gradient};c.DrawPaint(brush);
+            using var brush=new SKPaint{
+                Shader=gradient
+            };
+            c.DrawPaint(brush);
             using var image=SKImage.FromBitmap(b);
             w.SetMap(haze,World3DGl.Map.Base,Texture3D.FromImage(image),false);
         }
@@ -93,19 +107,25 @@ sealed partial class Card
         Lodge(w,new(5,.15f,16),-2.62f);
         Reindeer(w);
     }
+
     static readonly Mesh3D Ellipsoid=Mesh3D.LatheSmooth(Enumerable.Range(0,13)
         .Select(i=>(Max(0,Sin(i*PI/12)),-Cos(i*PI/12))).ToArray(),18);
 
     // Tapered leader intersects every whorl, including terminal shoots.
     static readonly Mesh3D Leader=Mesh3D.Lathe([(.017f,-.025f),(.012f,.31f),(.006f,.74f),(.002f,1),(0,1.01f)],8);
     readonly HashSet<Mesh3D> crowns=[];
+
     void Forest()
     {
         crowns.Clear();
         crowns.Add(Leader);
+
         Mesh3D Crown(int levels,int branches,bool white)
         {
-            var rand=new Random(738);float F()=>rand.NextSingle();
+            var rand=new Random(738);
+
+            float F()=>rand.NextSingle();
+
             List<V> points=[],normals=[]; List<uint> indices=[];
             for(int i=0;i<levels;i++)for(int j=0;j<branches;j++){
                 float t=(i+F()*.57f)/(levels-.36f);
@@ -159,6 +179,7 @@ sealed partial class Card
             }
             return Mesh3D.FromIndexed(points.ToArray(),normals.ToArray(),indices.ToArray());
         }
+
         for(int layer=0;layer<2;layer++){
             var need=Crown(layer==0?11:7,layer==0?9:5,false);
             var frost=Crown(layer==0?11:7,layer==0?9:5,true);

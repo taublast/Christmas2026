@@ -70,7 +70,9 @@
 
 @code {
     [Parameter] public ChristmasPage Page {get;set;}
+
     Card Scene=>Page.Scene;
+
     static readonly string[] Names=["Low","Medium","High","Ultra"];
     static readonly int[] Shadows=[0,256,512,1024,2048], Probes=[0,32,64,128,256];
     readonly CardQuality[] settings=Enumerable.Range(0,4).Select(CardQuality.Preset).ToArray();
@@ -78,13 +80,17 @@
     int level=CardQuality.DefaultLevel;
     bool open;
     System.Threading.Timer refresh;
+
     CardQuality Q=>settings[level];
+
     static readonly string Build=typeof(GraphicsPanel).Assembly
         .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute),false)
         .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion??"dev";
+
     static string Pixels(int size)=>size==0?"Off":size+" px";
 
-    protected override void OnInitialized(){
+    protected override void OnInitialized()
+    {
         if(Scene.Profiling)return;
         try{
             string fps=((IJSInProcessRuntime)JS).Invoke<string>("localStorage.getItem",FpsKey);
@@ -100,47 +106,72 @@
         if(i>=0)level=i;
         Scene.Tune(Q);
     }
+
     const string FpsKey="xmas3d.fps";
-    bool Ask(string name){
+
+    bool Ask(string name)
+    {
         try{return ((IJSInProcessRuntime)JS).Invoke<bool>(name);}
         catch(JSException){return false;}
     }
+
     bool CanFull=>Ask("christmasCanFullScreen");
+
     bool Full=>Ask("christmasIsFullScreen");
-    void SetFps(bool on){
+
+    void SetFps(bool on)
+    {
         Page.ShowFps=on;
         try{((IJSInProcessRuntime)JS).InvokeVoid("localStorage.setItem",FpsKey,on?"1":"0");}
         catch(JSException){ /* Session setting remains usable. */ }
     }
-    void SelectLevel(int i){
+
+    void SelectLevel(int i)
+    {
         EndRange();
         level=i;
         Scene.Tune(Q);
         try{((IJSInProcessRuntime)JS).InvokeVoid("localStorage.setItem",StorageKey,Names[i]);}
         catch(JSException){ /* Session settings remain usable. */ }
     }
-    void Apply(CardQuality q){settings[level]=q;Scene.Tune(q);}
+
+    void Apply(CardQuality q)
+    {
+        settings[level]=q;
+        Scene.Tune(q);
+    }
 
     string Mode=>Q.Adaptive?$"Adaptive {Q.Minimum}–{Q.Base}%":Q.Base==100?"Off · Native 100%":$"Fixed {Q.Base}%";
+
     readonly CardQuality[] lastRange=new CardQuality[Names.Length];
     CardQuality dragStart;
+
     void BeginRange()=>dragStart=Q;
+
     void EndRange()=>dragStart=null;
-    void Reset(){
+
+    void Reset()
+    {
         EndRange();
         lastRange[level]=null;
         Apply(CardQuality.Preset(level));
     }
-    void SetRange(int upper,int lower){
+
+    void SetRange(int upper,int lower)
+    {
         // A drag can pass many intermediate values before reaching a pin.
         // Keep the range from before that gesture, not its last 5% sliver.
         if(lower==upper&&Q.Adaptive)
             lastRange[level]=dragStart is {Adaptive:true}?dragStart:Q;
         Apply(Q with {Base=upper,Minimum=lower,AutoBudget=false});
     }
+
     void SetBase(int value)=>SetRange(value,Math.Min(value,Q.Minimum));
+
     void SetFloor(int value)=>SetRange(Math.Max(value,Q.Base),value);
-    void SetAdaptive(bool enabled){
+
+    void SetAdaptive(bool enabled)
+    {
         EndRange();
         if(!enabled){SetRange(100,100);return;}
         var range=lastRange[level]??CardQuality.Preset(level);
@@ -148,19 +179,30 @@
         if(!range.Adaptive)range=CardQuality.Preset(2);
         Apply(Q with {Base=range.Base,Minimum=range.Minimum,AutoBudget=range.AutoBudget});
     }
+
     // Both dials offer Off in every preset. Keep last edit and restore
     // smallest compatible setting on the other pass when necessary.
     void SetShadows(int i)=>Apply(Q with {Shadows=Shadows[i],Probe=i==0&&Q.Probe==0?Probes[1]:Q.Probe});
+
     void SetProbe(int i)=>Apply(Q with {Probe=Probes[i],Shadows=i==0&&Q.Shadows==0?Shadows[1]:Q.Shadows});
-    void Preview(){
+
+    void Preview()
+    {
         Scene.ToggleChristmasPreview();
         Toggle();
     }
-    void Toggle(){
+
+    void Toggle()
+    {
         open=!open;
         refresh?.Dispose();
         if(open)refresh=new System.Threading.Timer(_=>InvokeAsync(StateHasChanged),null,450,450);
     }
-    void Key(KeyboardEventArgs e){if(e.Key=="Escape")Toggle();}
+
+    void Key(KeyboardEventArgs e)
+    {
+        if(e.Key=="Escape")Toggle();
+    }
+
     public void Dispose()=>refresh?.Dispose();
 }

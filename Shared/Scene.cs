@@ -11,20 +11,26 @@ sealed partial class Card
     static readonly Mesh3D Cube=Mesh3D.Cuboid(1,1,1),Ball=Mesh3D.LatheSmooth(Enumerable.Range(0,13).Select(i=>(Max(0,Sin(i*PI/12)),-Cos(i*PI/12))).ToArray(),22),Branch=Needles(),
         Fir=Mesh3D.Lathe([(0,0),(1,0),(.82f,.1f),(.2f,.7f),(0,1)],13);
     static M Place(V p,float x,float y,float z,float turn=0)=>M.CreateScale(x,y,z)*M.CreateRotationY(turn)*M.CreateTranslation(p);
+
     readonly Dictionary<(Mesh3D mesh,V color,bool shine),List<M>> groups=[];
     readonly List<M> poses=[];
     Random rng=new(1225);
+
     float R()=>rng.NextSingle();
+
     internal bool HideNeedles;
+
     void Put(Mesh3D mesh,V rgb,M m,bool shine=false)
     {
         if(!groups.TryGetValue((mesh,rgb,shine),out var list)) groups[(mesh,rgb,shine)]=list=[];
         list.Add(m);
 
     }
+
     int snow,flurry,sparks,first,star;
     Vector4[] twinkle;
     static readonly V Tip=new(0,5.96f,0);
+
     private partial void CreateScene(World3DGl w)
     {
         profileRanges.Clear();lodGroups.Clear();distantTrees.Clear();
@@ -86,14 +92,20 @@ sealed partial class Card
     static readonly Dictionary<V,Texture3D> baubleGlow=[];
     // Tune here: 0 = no glow, 1 = texture as is, higher = brighter. Bloom picks up values above 1.
     const float BaubleGlowStrength=1.5f;
+
     static void ApplyBaubleGlow(World3DGl world,int index,V color)
     {
 #if CHRISTMAS_MSAA2
+
         world.SetMap(index,World3DGl.Map.Emissive,BaubleGlow(color),false);
         world.SetEmissive(index,V.One,BaubleGlowStrength);
+
 #else
+
         // Older packages have matching native exports on these targets only.
+
 #if ANDROID || (WINDOWS && !CHRISTMAS_WPF)
+
         var arch=System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture;
         if((OperatingSystem.IsAndroid() && arch==System.Runtime.InteropServices.Architecture.Arm64)
             || (OperatingSystem.IsWindows() && arch==System.Runtime.InteropServices.Architecture.X64))
@@ -101,9 +113,12 @@ sealed partial class Card
             world.SetMap(index,World3DGl.Map.Emissive,BaubleGlow(color),false);
             world.SetEmissive(index,V.One,BaubleGlowStrength);
         }
+
 #endif
+
 #endif
     }
+
     static Texture3D BaubleGlow(V color)
     {
         if(baubleGlow.TryGetValue(color,out var cached))return cached;
@@ -120,7 +135,9 @@ sealed partial class Card
     }
 
     bool releaseBuildScratch;
+
     bool Portrait=>aspect<1.04f;
+
     private partial void Animate(SkiaWorld3D scene,float elapsed)
     {
         if(releaseBuildScratch){

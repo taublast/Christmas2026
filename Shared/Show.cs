@@ -31,12 +31,14 @@ sealed partial class Card
             for(int i=0;i<6;i++)audibleHits[i]=Max(audibleHits[i],pendingHits[read*6+i]);
         }
     }
+
     ModPlayer player;
     bool playing;
     float pulse,chime,rowTime;
     int lastRow=-1;
     ModSong score;
     double silentSeconds;
+
     void PrepareScore()
     {
         score=Carol.Arrange();
@@ -48,6 +50,7 @@ sealed partial class Card
         player.Load(score);
         if(OperatingSystem.IsBrowser())visualClock=output.Generator(DrawnUi.Audio.AudioLayout.Mono,SyncVisuals);
     }
+
     public void ToggleShow()
     {
         playing=!playing;
@@ -57,6 +60,7 @@ sealed partial class Card
         if(playing)player?.Play();
         else {player?.Pause();burst=20;}
     }
+
     public override void OnDisposing()
     {
 
@@ -66,6 +70,7 @@ sealed partial class Card
         base.OnDisposing();
         Add3dSettings.RenderScale=previousScale;
     }
+
     void Music(float dt)
     {
         pulse*=Exp(-8*dt);chime*=Exp(-5*dt);
@@ -91,7 +96,9 @@ sealed partial class Card
             rowTime=0;
         }else rowTime=Min(rowTime+dt,.12f);
     }
+
     internal int ForceSection=-1;internal float ForceU;
+
     void Shot(World3DGl w)
     {
         int section=playing?Math.Max(0,lastRow)/64:3;

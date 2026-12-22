@@ -2,11 +2,14 @@
 namespace Christmas;
 
 #if (DEBUG && WINDOWS) || CHRISTMAS_OPENTK
+
 sealed partial class Card
 {
     internal int AudioPosition=>player.Order*64+player.Row;
 }
+
 #endif
+
 public sealed partial class ChristmasPage
 {
     readonly NativeLoader loader=new();
@@ -16,29 +19,46 @@ public sealed partial class ChristmasPage
         internal readonly TaskCompletionSource Painted=new(TaskCreationOptions.RunContinuationsAsynchronously);
         readonly CardLabel status=Caption("L O A D I N G",true);
         readonly SkiaShape progress=new(){
-            HorizontalOptions=LayoutOptions.Start,VerticalOptions=LayoutOptions.Fill,
-            CornerRadius=2,WidthRequest=4,BackgroundColor=Color.Parse("#FFDC95"),
-            FillGradient=new SkiaGradient{Type=GradientType.Linear,StartXRatio=0,EndXRatio=1,
-                Colors=[Color.Parse("#DF9049"),Color.Parse("#FFEBB1")]}
+            HorizontalOptions=LayoutOptions.Start,
+            VerticalOptions=LayoutOptions.Fill,
+            CornerRadius=2,
+            WidthRequest=4,
+            BackgroundColor=Color.Parse("#FFDC95"),
+            FillGradient=new SkiaGradient{
+                Type=GradientType.Linear,
+                StartXRatio=0,
+                EndXRatio=1,
+                Colors=[Color.Parse("#DF9049"),Color.Parse("#FFEBB1")]
+            }
         };
+
         public NativeLoader()
         {
             HorizontalOptions=VerticalOptions=LayoutOptions.Fill;
             BackgroundColor=Color.Parse("#070C1B");
             FillGradient=new SkiaGradient{
-                Type=GradientType.Oval,StartXRatio=.5f,StartYRatio=.45f,EndXRatio=1,EndYRatio=1,
+                Type=GradientType.Oval,
+                StartXRatio=.5f,
+                StartYRatio=.45f,
+                EndXRatio=1,
+                EndYRatio=1,
                 Colors=[Color.Parse("#243855"),Color.Parse("#0D152D"),Color.Parse("#070C1B")]
             };
             this.OnTapped((_,_)=>{});
-            void Center(SkiaControl item,double y){
+
+            void Center(SkiaControl item,double y)
+            {
                 item.HorizontalOptions=item.VerticalOptions=LayoutOptions.Center;
                 item.TranslationY=y;
                 Children.Add(item);
             }
+
             var rays=string.Concat(Enumerable.Range(0,6).Select(i=>
                 $"<path transform='rotate({i*60} 50 50)' d='M50 50V5 M40 14l10 10 10-10 M36 24l14 14 14-14'/>"));
             Center(new SkiaSvg{
-                WidthRequest=80,HeightRequest=80,InputTransparent=true,
+                WidthRequest=80,
+                HeightRequest=80,
+                InputTransparent=true,
                 SvgString=$"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='#FFDA91' stroke-width='2.6' stroke-linecap='round'>{rays}</g></svg>"
             },-74);
             var name=Caption("Christmas 2026");
@@ -51,20 +71,26 @@ public sealed partial class ChristmasPage
             status.FontSize=12;
             Center(status,66);
             Center(new SkiaShape{
-                WidthRequest=236,HeightRequest=4,CornerRadius=2,
-                BackgroundColor=Color.Parse("#334159"),Children={progress}
+                WidthRequest=236,
+                HeightRequest=4,
+                CornerRadius=2,
+                BackgroundColor=Color.Parse("#334159"),
+                Children={progress}
             },90);
         }
+
         // SkiaShape paints its own background and bypasses SkiaControl.WasFirstTimeDrawn.
         protected override void Draw(DrawingContext context)
         {
             base.Draw(context);
             Painted.TrySetResult();
         }
+
         public void Report(WorldShaderWarmup state)
         {
             if(state.Total>0)progress.WidthRequest=Math.Clamp(236d*state.Ready/state.Total,4,236);
         }
+
         public void Failed()=>status.Text="Couldn’t load Christmas 2026";
     }
 
@@ -75,9 +101,12 @@ public sealed partial class ChristmasPage
             await loader.Painted.Task;
             var canvas=Superview;
             var sceneDrawn=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            void AfterDraw(object sender,SkiaDrawingContext context){
+
+            void AfterDraw(object sender,SkiaDrawingContext context)
+            {
                 if(card.RenderedFrames>0)sceneDrawn.TrySetResult();
             }
+
             canvas.WasDrawn+=AfterDraw;
             try {
                 var ready=PrepareShaders(new Progress<WorldShaderWarmup>(loader.Report));
@@ -95,7 +124,9 @@ public sealed partial class ChristmasPage
             throw;
         }
     }
+
 #if (DEBUG && WINDOWS) || CHRISTMAS_OPENTK
+
     internal async Task Sweep(string path)
     {
         for(int i=0;i<150&&card.RenderedFrames<2;i++)await Task.Delay(100);
@@ -116,13 +147,17 @@ public sealed partial class ChristmasPage
         if(mode=="shots"){
             // Phone Medium preset at fixed full resolution, so adaptive scaling cannot hide per-shot GPU cost.
             var m=new CardQuality(100,100,256,32,Lod:50,LightCount:2,AutoBudget:false);
-            async Task<double> Fps(){
+
+            async Task<double> Fps()
+            {
                 await Task.Delay(1500);
                 int n=card.Paints;var t=System.Diagnostics.Stopwatch.StartNew();
                 await Task.Delay(4000);
                 return (card.Paints-n)/t.Elapsed.TotalSeconds;
             }
+
             void Log(string name,double fps)=>File.AppendAllText(path,System.FormattableString.Invariant($"{name,-26} {fps:0.0} fps  batches {card.SB} tris {card.ST}\n"));
+
             card.Tune(m);await Fps();
             (int s,float u,string n)[] shots=[(3,0,"idle"),(0,.5f,"s0 mid"),(1,.5f,"s1 mid"),(2,0,"s2 climb 0%"),(2,.25f,"s2 climb 25%"),(2,.5f,"s2 climb 50%"),(2,.75f,"s2 climb 75%"),(2,.98f,"s2 climb 98%"),(3,0,"idle")];
             double worst=1e9;(int s,float u,string n) bad=default;
@@ -166,12 +201,14 @@ public sealed partial class ChristmasPage
             return;
         }
         if(mode=="features"){
-            async Task Step(string name){
+            async Task Step(string name)
+            {
                 await Task.Delay(2500);
                 int n=card.Paints;var t=System.Diagnostics.Stopwatch.StartNew();
                 await Task.Delay(5000);
                 File.AppendAllText(path,$"{name,-22} {(card.Paints-n)/t.Elapsed.TotalSeconds:0.0} fps\n");
             }
+
             card.Tune(u);
             await Step("Ultra");await Step("Ultra");
             foreach(var f in Enum.GetValues<DrawnUi.Add3d.WorldFeatures3D>()){
@@ -191,6 +228,7 @@ public sealed partial class ChristmasPage
             File.AppendAllText(path,$"{name,-26} {(card.Paints-n)/t.Elapsed.TotalSeconds:0.0} fps paint={(card.PaintTicks-pk)*1000d/System.Diagnostics.Stopwatch.Frequency/Math.Max(1,card.Paints-n):0.0}ms  {card.Resolution} batches={card.SB} probe={card.SP} tris={card.ST}\n");
         }
     }
+
     internal async Task CheckPlayback(string path)
     {
         for(int i=0;i<150&&card.RenderedFrames<2;i++)await Task.Delay(100);
@@ -218,6 +256,7 @@ public sealed partial class ChristmasPage
         card.ToggleShow();
         File.WriteAllText(path,$"Tracker {start} -> {live} -> paused {paused} -> {card.AudioPosition}. 3D batches rendered, 6 channel switches, pause and resume passed.");
     }
+
 #endif
 }
 #endif

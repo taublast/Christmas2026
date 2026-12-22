@@ -12,7 +12,10 @@ await Super.UseDrawnUi(builder)
     {
         ApplyToDerivedTypes = true,
         TargetType = typeof(SkiaLabel),
-        Setters = { new Setter { Property = SkiaLabel.FontFamilyProperty, Value = "FontText" } },
+        Setters = { new Setter {
+            Property = SkiaLabel.FontFamilyProperty,
+            Value = "FontText"
+        } },
     }))
     .ConfigureFonts(fonts =>
     {

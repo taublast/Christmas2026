@@ -8,14 +8,18 @@ sealed partial class Card
     int[] probeIndices=[];
     PointLight3D[] lights=[];
     readonly List<(int first,int count,int bit)> profileRanges=[];
+
     static double Now()=>Stopwatch.GetTimestamp()*1000d/Stopwatch.Frequency;
+
     double startSample,paintMs,animateMs,beginUpdate;
     int[] modes=[0,128,4,8,16,32,64,1,2,256,512,1024,0,319,318,316,312,304,288,256,0,64,0];
     // Test switches. Browser: query options. Android: adb shell setprop debug.christmas.opts "log=1,play=1,dof=0".
     internal bool AutoPlay;
     // Test runs keep their own baseline: saved settings stay out.
     internal bool Testing;
-    void TestOptions(string[] options){
+
+    void TestOptions(string[] options)
+    {
         Testing|=options.Any(o=>o.Contains('='));
         foreach(var o in options){
             if(o.StartsWith("pin=")&&int.TryParse(o[4..],out int pin)){Quality=Quality with {Base=pin,Minimum=pin,AutoBudget=false};FixedQuery=true;}
@@ -35,21 +39,33 @@ sealed partial class Card
             if(o.StartsWith("shot=")){var v=o[5..].Split(':');ForceSection=int.Parse(v[0]);ForceU=v.Length>1?int.Parse(v[1])*.01f:.5f;}
         }
     }
-    void InitProfile(){
+
+    void InitProfile()
+    {
+
 #if DEBUG
+
         CanPreviewChristmas=true;
+
 #endif
+
 #if CHRISTMAS_NATIVE
+
         withCandles=withFire=withSound=true;
         previousScale=Add3dSettings.RenderScale;
+
 #if ANDROID
+
         try{
             using var get=Java.Lang.Runtime.GetRuntime().Exec("getprop debug.christmas.opts");
             using var reader=new System.IO.StreamReader(get.InputStream);
             TestOptions(reader.ReadToEnd().Trim().Split(',',StringSplitOptions.RemoveEmptyEntries));
         }catch{}
+
 #endif
+
 #else
+
         using var location=System.Runtime.InteropServices.JavaScript.JSHost.GlobalThis.GetPropertyAsJSObject("location");
         var q=location?.GetPropertyAsString("search")??"";
         var options=q.TrimStart('?').Split('&');
@@ -73,8 +89,11 @@ sealed partial class Card
             var list=q[9..].Split(',');
             if(list.All(x=>int.TryParse(x,out _)))modes=list.Select(int.Parse).ToArray();
         }
+
 #endif
+
     }
+
     // Measure intervals between paints, including GPU
     // backpressure. Never block for GPU completion or resize on a single hitch.
 
@@ -82,8 +101,10 @@ sealed partial class Card
     int measuredWidth,measuredHeight,framesInWindow,settleFrames,goodWindows,slowWindows;
     double lastPaint,windowMs;
     float floor,ceiling,steadyScale;
+
     float ShotScale()=>CardQuality.IsMobile&&playing&&lastRow/64==2&&steadyScale<=.31f
         ?Math.Max(floor,steadyScale-.05f):steadyScale;
+
     void FitDisplay(int width,int height)
     {
 
@@ -148,7 +169,9 @@ sealed partial class Card
 
     static void ConfigureSun(World3DGl w,int size)=>w.SetLighting(new(.5f,.78f,.41f),new(.54f,.63f,.94f),new(.20f,.22f,.43f),
             new(.11f,.065f,.14f),new(.01f,.012f,.04f),size,24,new(0,2,-1));
-    void BeginProfile(World3DGl w){
+
+    void BeginProfile(World3DGl w)
+    {
         mask=modes[step];
         if(activeMask!=mask){
             if(activeMask<0||((activeMask^mask)&4)!=0)w.SetProbe((mask&4)==0?probeIndices:[],new(1.38f,2,1.63f),8,64,1);
@@ -160,14 +183,18 @@ sealed partial class Card
         }
         beginUpdate=Now();
     }
-    void FilterScene(M[] a){
+
+    void FilterScene(M[] a)
+    {
         if((mask&3)!=0){
             var hidden=M.CreateTranslation(0,0,1000);
             foreach(var range in profileRanges)if((mask&range.bit)!=0)Array.Fill(a,hidden,range.first,range.count);
         }
         if(samplesInMode>=12)animateMs+=Now()-beginUpdate;
     }
-    void EndProfile(double t){
+
+    void EndProfile(double t)
+    {
         if(samplesInMode++==11){startSample=Now();paintMs=animateMs=0;return;}
         if(samplesInMode<13)return;
         paintMs+=Now()-t;

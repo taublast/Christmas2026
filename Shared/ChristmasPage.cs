@@ -5,16 +5,20 @@ public sealed partial class ChristmasPage : DrawnGame
 {
     static readonly Color InstrumentGold=Color.FromRgb(255,232,178);
     readonly Card card = new();
+
     internal Card Scene => card;
+
     public System.Threading.Tasks.Task<WorldShaderWarmup> PrepareShaders(IProgress<WorldShaderWarmup> progress)
         =>card.WarmUpAsync(progress);
+
     public ChristmasPage()
     {
         HorizontalOptions=VerticalOptions=LayoutOptions.Fill;
         Children.Add(card);
         card.AddScroller(this);
         var touch=new Touch(card){
-            HorizontalOptions=LayoutOptions.Fill,VerticalOptions=LayoutOptions.Fill,
+            HorizontalOptions=LayoutOptions.Fill,
+            VerticalOptions=LayoutOptions.Fill,
             AccessibilityRole=DrawnUi.Models.Aria.RolePresentation
         };
         Children.Add(touch);
@@ -26,28 +30,41 @@ public sealed partial class ChristmasPage : DrawnGame
         AddClock();
         AddCredits();
         Children.Add(fps);
+
 #if CHRISTMAS_NATIVE
+
         AddSettings();
         card.SkipRendering=true;
         Children.Add(loader);
+
 #endif
+
     }
+
     // Counter starts visible while FPS work goes on. Set false for production.
     public const bool ShowFpsDefault=true;
+
     public bool ShowFps {get=>fps.IsVisible;set=>fps.IsVisible=value;}
+
     readonly FpsLabel fps=new(){
-            IsVisible=ShowFpsDefault,
-            MarkdownEnabled=false,MaxLines=1,
-            FontSize=12, FontFamily="FontTextTitle",
-            TextColor=InstrumentGold,
-            BackgroundColor=Color.FromRgb(8,13,29).WithAlpha(.62f),
-            Padding=new Thickness(7,3), Margin=new Thickness(0,0,10,7),
-            HorizontalOptions=LayoutOptions.End, VerticalOptions=LayoutOptions.End,
-            AccessibilityTextSelectable=true
+        IsVisible=ShowFpsDefault,
+        MarkdownEnabled=false,
+        MaxLines=1,
+        FontSize=12,
+        FontFamily="FontTextTitle",
+        TextColor=InstrumentGold,
+        BackgroundColor=Color.FromRgb(8,13,29).WithAlpha(.62f),
+        Padding=new Thickness(7,3),
+        Margin=new Thickness(0,0,10,7),
+        HorizontalOptions=LayoutOptions.End,
+        VerticalOptions=LayoutOptions.End,
+        AccessibilityTextSelectable=true
     };
+
     sealed class FpsLabel : CardLabel
     {
         long nextReading;
+
         protected override void Draw(DrawingContext context)
         {
             if(Superview!=null&&SelectionLength==0&&Environment.TickCount64>=nextReading){
@@ -60,15 +77,18 @@ public sealed partial class ChristmasPage : DrawnGame
             base.Draw(context);
         }
     }
+
     sealed class Touch(Card card) : SkiaShape
     {
         float start,initial;
         bool pinching;
         bool primary;
+
         public override void OnAccessibilityActivated()
         {
             if(card.IsPlaying)card.ToggleShow();
         }
+
         public override ISkiaGestureListener ProcessGestures(SkiaGesturesParameters args,GestureEventProcessingInfo info)
         {
             if(args.Type==TouchActionResult.Wheel&&args.Event.Wheel is { IsHorizontal:false } wheel){
@@ -100,6 +120,7 @@ public sealed partial class ChristmasPage : DrawnGame
             return this;
         }
     }
+
     public override void GameLoop(float seconds)
     {
         if(IsPaused)return;
@@ -114,11 +135,13 @@ sealed partial class Card : SkiaWorld3D
     float clock,burst=20,aspect,orbit;
     public float Turn {get;set;}
     float cameraZoom=1,zoomTarget=1;
+
     internal void ZoomBy(double factor)
     {
         if(!ShowClock||playing&&lastRow<192||!double.IsFinite(factor))return;
         zoomTarget=(float)Math.Clamp(zoomTarget*Math.Max(.1,factor),.75,1.6);
     }
+
     public Card()
     {
         HorizontalOptions=VerticalOptions=LayoutOptions.Fill;
@@ -128,6 +151,7 @@ sealed partial class Card : SkiaWorld3D
         Build=CreateScene;
         Frame=Animate;
     }
+
     public void Tick(float dt)
     {
         orbit+=(Turn-orbit)*(1-MathF.Exp(-13*dt));
@@ -136,12 +160,16 @@ sealed partial class Card : SkiaWorld3D
     }
 
 #if ANDROID && DEBUG
+
     long nextReport;
     int measuredFrames;
+
 #endif
+
     internal int RenderedFrames {get; private set;}
     internal static Action AfterPaint;internal static bool LogScale;long logAt;int logFrames;
     internal int Paints;internal long PaintTicks;internal ulong SB,SP,ST;
+
     protected override void Paint(DrawingContext ctx)
     {
         var r=ctx.Destination;
@@ -163,15 +191,23 @@ sealed partial class Card : SkiaWorld3D
             else if(tick-logAt>=System.Diagnostics.Stopwatch.Frequency){
                 var z=World.Stats;
                 string line=FormattableString.Invariant($"SCALE {Add3dSettings.RenderScale:F2} fps {logFrames*(double)System.Diagnostics.Stopwatch.Frequency/(tick-logAt):F1} batches {z.Batches} tris {z.Triangles} shadow {z.ShadowBatches} screen {z.ScreenBatches} planar {z.PlanarBatches} probeFaces {z.ProbeFaces} probeBatches {z.ProbeBatches}");
+
 #if ANDROID
+
                 Android.Util.Log.Info("Christmas",line);
+
 #else
+
                 Console.WriteLine(line);
+
 #endif
+
                 logAt=tick;logFrames=0;
             }
         }
+
 #if ANDROID && DEBUG
+
         measuredFrames++;
         long now=Environment.TickCount64;
         if(now>=nextReport&&World!=null){
@@ -179,11 +215,15 @@ sealed partial class Card : SkiaWorld3D
                 $"row={lastRow} playing={playing} lod={Quality.Lod} scale={Add3dSettings.RenderScale:F2} size={Resolution} batches={World.Stats.Batches} probe={World.Stats.ProbeBatches} triangles={World.Stats.Triangles} fps={measuredFrames*1000d/(now-nextReport+2000):F1} mute={Array.IndexOf(muted,true)}");
             measuredFrames=0;nextReport=now+2000;
         }
+
 #endif
+
         if(profile)EndProfile(t);
 
     }
+
     private partial void CreateScene(World3DGl w);
+
     private partial void Animate(SkiaWorld3D scene,float elapsed);
 
 }

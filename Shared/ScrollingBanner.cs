@@ -65,16 +65,21 @@ internal sealed class ScrollingBanner : SkiaScrollLooped
     }
 
 #if ANDROID
+
     // DrawnUI owns timing, repeats and easing. Average 3 animator intervals to
     // absorb alternating short/long frames. Discard excess time after a stall
     // instead of skipping words. Reset when DrawnUI restarts or wraps.
     sealed class BannerAnimator(ScrollingBanner owner) : SkiaValueAnimator(owner)
     {
         long elapsed,previous,older;
+
 #if CHRISTMAS_FRAME_TRACE
+
         long rawPeak,peak,total,rawTotal;
         int count,rawLong,longSteps;
+
 #endif
+
         protected override bool UpdateValue(long deltaT,long deltaFromStart)
         {
             if(deltaFromStart==0){
@@ -87,7 +92,9 @@ internal sealed class ScrollingBanner : SkiaScrollLooped
             older=previous;
             previous=sample;
             elapsed+=step;
+
 #if CHRISTMAS_FRAME_TRACE
+
             rawPeak=Math.Max(deltaT,rawPeak);
             peak=Math.Max(step,peak);
             total+=step;
@@ -100,21 +107,36 @@ internal sealed class ScrollingBanner : SkiaScrollLooped
                 count=rawLong=longSteps=0;
                 rawPeak=peak=total=rawTotal=0;
             }
+
 #endif
+
             return base.UpdateValue(step,elapsed);
         }
     }
+
 #endif
 
     void StartBanner()
     {
         if(distance<=0||speed<=0)return;
         if(_animator==null){
+
 #if ANDROID
-            _animator=new BannerAnimator(this){Easing=Easing.Linear,Repeat=-1};
+
+            _animator=new BannerAnimator(this){
+                Easing=Easing.Linear,
+                Repeat=-1
+            };
+
 #else
-            _animator=new SkiaValueAnimator(this){Easing=Easing.Linear,Repeat=-1};
+
+            _animator=new SkiaValueAnimator(this){
+                Easing=Easing.Linear,
+                Repeat=-1
+            };
+
 #endif
+
             _animator.OnUpdated+=value=>{
                 offset=value%distance;
                 ViewportOffsetX=(float)(Viewport.Units.Width-offset);

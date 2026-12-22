@@ -18,6 +18,7 @@ sealed partial class Card
     // Allocate close spacing to hoof prints. All bands share vertices and
     // normals so low winter light can rake across them without seams.
     const int SnowSide=180;
+
     static float SnowAxis(int i,float start,float step,int near,int far)
     {
         float end=start+(far-near)*step;
@@ -111,7 +112,11 @@ sealed partial class Card
             }
             noise.Pixels=pixels;
             using var shader=SKShader.CreateBitmap(noise,SKShaderTileMode.Repeat,SKShaderTileMode.Repeat);
-            using var paint=new SKPaint{Shader=shader,BlendMode=SKBlendMode.Overlay,Color=SKColors.White.WithAlpha(75)};
+            using var paint=new SKPaint{
+                Shader=shader,
+                BlendMode=SKBlendMode.Overlay,
+                Color=SKColors.White.WithAlpha(75)
+            };
             canvas.DrawPaint(paint);
         }
         using var image=SKImage.FromBitmap(detail);

@@ -45,6 +45,7 @@ public sealed class ModPlayer : IDisposable
     public readonly float[] Hits = new float[AudioLimits.MaxChannels];
 
     public ModSong? Song => _song;
+
     public bool IsPlaying => _running && !_paused;
 
     public ModPlayer(Audio audio)
@@ -288,7 +289,11 @@ public sealed class ModPlayer : IDisposable
             if (v.Cell.Param > 0) v.Offset = v.Cell.Param * 256;
             start = v.Offset;
         }
-        _audio.Channel(channel).Play(v.Instrument.Sound, new Note { Volume = v.Volume / 64f, Speed = SpeedOf(v, period), Start = start });
+        _audio.Channel(channel).Play(v.Instrument.Sound, new Note {
+            Volume = v.Volume / 64f,
+            Speed = SpeedOf(v, period),
+            Start = start
+        });
         Hits[channel] = v.Volume / 64f;
     }
 

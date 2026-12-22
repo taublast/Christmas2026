@@ -9,15 +9,19 @@ sealed partial class Card
     {
         List<V> v=[],n=[];List<uint> idx=[];
         var r=new Random(24);
+
         // Connect sprays to curved leader. Each pair of needles fans out
         // from its own twig, with younger growth pointing toward the tip.
         V Spine(float z)=>new(.013f*Sin(6*z),.18f*z*z-.17f*z,z);
-        void Blade(V p,V tip,V edge,V normal){
+
+        void Blade(V p,V tip,V edge,V normal)
+        {
             uint b=(uint)v.Count;
             v.AddRange([p-edge,p+edge,tip]);
             n.AddRange([normal,normal,V.Normalize(normal+V.UnitY*.35f)]);
             idx.AddRange([b,b+1,b+2]);
         }
+
         // Preserve fine sprays beside ornaments. Inner growth is hidden by trunk and lower branches.
         int sprays=distant?6:detail?14:8, blades=distant?2:detail?14:7;
         float start=detail?0:.34f, stride=(1-start)/sprays;
@@ -41,10 +45,13 @@ sealed partial class Card
         }
         return Mesh3D.FromIndexed(v.ToArray(),n.ToArray(),idx.ToArray());
     }
+
     static Mesh3D Star()
     {
         List<V> v=[],n=[];List<uint> idx=[];
+
         V Ray(int i)=>new V(Sin(i*PI/5),Cos(i*PI/5),0)*(i%2==0?.47f:.204f);
+
         for(int i=0;i<10;i++)for(int k=-1;k<=1;k+=2){
             V p=new(0,0,.145f*k),b=Ray(i),c=Ray(i+1);
             if(k==1)(b,c)=(c,b);
@@ -54,13 +61,18 @@ sealed partial class Card
         }
         return Mesh3D.FromIndexed(v.ToArray(),n.ToArray(),idx.ToArray());
     }
+
     static readonly Mesh3D Sprig=Needles(true);
     static readonly Mesh3D Bulb=Mesh3D.LatheSmooth([(0,-1),(.71f,-.71f),(1,0),(.71f,.71f),(0,1)],9);
     static readonly Mesh3D Collar=Mesh3D.Lathe([(0,-.13f),(.31f,-.13f),(.31f,-.085f),(.265f,-.075f),(.26f,.067f),(.295f,.076f),(.29f,.109f),(.22f,.147f),(0,.147f)],12);
+
     static Mesh3D Ring(float radius)=>Mesh3D.LatheSmooth(Enumerable.Range(0,6)
         .Select(i=>(1+radius*Cos(i*Tau/5),radius*Sin(i*Tau/5))).ToArray(),14);
+
     static readonly Mesh3D Hook=Ring(.102f);
+
     static V Rad(float a)=>new(Sin(a),0,Cos(a));
+
     void Tree(World3DGl w)
     {
         Put(Cube,new(.16f,.043f,.014f),Place(new(0,.49f,0),.38f,1,.38f));
@@ -98,7 +110,7 @@ sealed partial class Card
             Put(Pole,Gold,SpanBetween(top,hook,.0037f));
             Put(Pole,Bark,SpanBetween(anchor,hook,.009f));
             Put(Sprig,Pine*.4f,M.CreateScale(.39f,.65f,.36f+.23f*u)*M.CreateRotationX(.135f)*M.CreateRotationY(a)*M.CreateTranslation(anchor));
-            
+
         }
         for(int i=0;i<19;i++){
             float angle=(i-5)*Tau/19;
@@ -113,5 +125,6 @@ sealed partial class Card
             foreach(int side in new[]{-1,1})Put(Bow,Gold,M.CreateScale(.115f,.055f,.114f)*M.CreateRotationZ(side*.43f)*M.CreateTranslation(side*.1f,h+.068f,0)*mat);
         }
     }
+
     static readonly Mesh3D Bow=Ring(.185f);
 }

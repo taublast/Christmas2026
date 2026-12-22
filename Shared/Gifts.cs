@@ -12,7 +12,10 @@ sealed partial class Card
         const int n=256;
         using var bitmap=new SKBitmap(n,n);
         using var c=new SKCanvas(bitmap);
-        using var ink=new SKPaint {IsAntialias=true,StrokeCap=SKStrokeCap.Round};
+        using var ink=new SKPaint{
+            IsAntialias=true,
+            StrokeCap=SKStrokeCap.Round
+        };
         SKColor gold=new(255,214,135);
         if(style<0){
             // Both bands share UV orientation. Highlight runs along warp threads.

@@ -9,6 +9,7 @@ sealed partial class Card
     bool[] onHead=[];
     readonly record struct Flight(M Anchor,V Velocity);
     Flight[] leftFlight=[],rightFlight=[];
+
     void Antlers(World3DGl w,M model,ReadOnlySpan<V> v,ReadOnlySpan<V> n,List<uint> indices)
     {
         // Grain follows height, with darker channels in the beam and bleached tips.
@@ -95,7 +96,8 @@ sealed partial class Card
         return flight;
     }
 
-    void AnimatePowder(M[] a,M swing,float age){
+    void AnimatePowder(M[] a,M swing,float age)
+    {
         var hidden=M.CreateTranslation(0,0,1000);
 
         var flight=side<0?leftFlight:rightFlight;

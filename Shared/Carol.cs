@@ -9,6 +9,7 @@ namespace Christmas;
 static class Carol
 {
     const int Rate=ModSong.SampleRate,Channels=6;
+
     static Instrument Sound(string name,float duration,int volume,Func<float,float> voice)
     {
         var pcm=new float[(int)(Rate*duration)];
@@ -16,11 +17,14 @@ static class Carol
             pcm[i]=Math.Clamp(voice(i/(float)Rate)*Min(1,i/28f)*Min(1,(pcm.Length-i)/300f),-1,1);
         return new(name,Sample.FromFrames(pcm,AudioLayout.Mono,Rate),volume,0);
     }
+
     public static ModSong Arrange()
     {
         const float root=Rate/32f;
         var random=new Random(25);
+
         float Wave(float t,float ratio)=>Sin(Tau*root*ratio*t);
+
         var bank=new Instrument?[32];
         bank[1]=Sound("Glass bells",3,44,t=>
             (.53f*Wave(t,1)+.22f*Wave(t,1.004f))*Exp(-2.1f*t)+
@@ -46,8 +50,10 @@ static class Carol
         for(int p=0;p<4;p++)patterns[p]=new Cell[Channels*64];
         for(int bar=0;bar<16;bar++){
             int key=roots[bar];
+
             void Note(int r,int ch,int pitch,int sound,int fx=0,int arg=0)=>
                 patterns[bar/4][(bar%4*16+r)*Channels+ch]=new(ModSong.Period(pitch),sound,fx,arg);
+
             for(int beat=0;beat<4;beat++){
                 int n=melody[bar][beat],row=beat*4;
                 if(n>=0){
@@ -64,6 +70,12 @@ static class Carol
                 Note(row+2,2,12+key+(beat%2==1?7:key==9?3:4),3);
             }
         }
-        return new ModSong{Title="Solstice",Instruments=bank,Patterns=patterns,Channels=Channels,Order=[0,1,2,3]};
+        return new ModSong{
+            Title="Solstice",
+            Instruments=bank,
+            Patterns=patterns,
+            Channels=Channels,
+            Order=[0,1,2,3]
+        };
     }
 }
