@@ -9,7 +9,7 @@ $site = Join-Path $out 'site'
 Remove-Item -Recurse -Force $out, (Join-Path $root 'Blazor/bin'), (Join-Path $root 'Blazor/obj') -ErrorAction SilentlyContinue
 $commit = git -C $root rev-parse --short HEAD
 $stamp = Get-Date -Format 'yyyyMMdd.HHmm'
-dotnet publish (Join-Path $root 'Blazor') -c Release -p:CompressionEnabled=false -p:InformationalVersion="$stamp+$commit" -o (Join-Path $out 'publish')
+dotnet publish (Join-Path $root 'Blazor') -c Release -p:CompressionEnabled=false -p:InformationalVersion="$stamp+$commit" -p:IncludeSourceRevisionInInformationalVersion=false -o (Join-Path $out 'publish')
 if ($LASTEXITCODE) { throw "publish failed ($LASTEXITCODE)" }
 Move-Item (Join-Path $out 'publish/wwwroot') $site
 
