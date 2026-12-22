@@ -43,6 +43,7 @@
                         </div>
                         <QualityDial Title="LOD" Text="@(Q.Lod+"%")" Value="Q.Lod" Min="25" Step="5" Changed="i=>Apply(Q with {Lod=i})"/>
                         <QualityDial Title="MSAA" Text="@CardQuality.MsaaLabel(Q.Msaa)" Value="Q.Msaa" Max="4" Step="@CardQuality.MsaaStep" Changed="i=>Apply(Q with {Msaa=i})"/>
+                        <QualityDial Title="SMAA" Text="@(Q.Smaa?"On":"Off")" Value="@(Q.Smaa?1:0)" Max="1" Changed="i=>Apply(Q with {Smaa=i>0})"/>
                         <QualityDial Title="Shadow map" Text="@Pixels(Q.Shadows)" Value="@Array.IndexOf(Shadows,Q.Shadows)" Max="4" Changed="SetShadows"/>
                         <QualityDial Title="Reflections" Text="@Pixels(Q.Probe)" Value="@Array.IndexOf(Probes,Q.Probe)" Max="4" Changed="SetProbe"/>
                         @* Current WebGL bridge reports framebuffer feedback with both passes off. *@

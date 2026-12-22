@@ -91,11 +91,13 @@ sealed partial class Card
             rowTime=0;
         }else rowTime=Min(rowTime+dt,.12f);
     }
+    internal int ForceSection=-1;internal float ForceU;
     void Shot(World3DGl w)
     {
         int section=playing?Math.Max(0,lastRow)/64:3;
         float u=(Math.Max(0,lastRow)%64+rowTime/.12f)/64;
         if(profile){section=playing?0:3;u=.45f;}
+        if(ForceSection>=0){section=ForceSection;u=ForceU;}
         V eye=default,look=default;
         float angle=16,blur=5;
         if(section==0){

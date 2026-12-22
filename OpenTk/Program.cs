@@ -42,16 +42,21 @@ static class Program
             .AddFont("fonts/greatvibes-GreatVibes-Regular.ttf","ChristmasScript")).Build();
         var canvas=new Canvas{RenderingMode=RenderingModeType.Accelerated,UpdateMode=UpdateModeType.Constant,
             Gestures=GesturesMode.Enabled};
-        var settings=new NativeWindowSettings{Title="Christmas 2026",ClientSize=new(1280,800),
+        var settings=new NativeWindowSettings{Title="Christmas 2026",ClientSize=Environment.GetEnvironmentVariable("CHRISTMAS_SIZE") is string size?new(int.Parse(size.Split('x')[0]),int.Parse(size.Split('x')[1])):new(1280,800),
             API=ContextAPI.OpenGL,Profile=ContextProfile.Core,APIVersion=new Version(3,3),Icon=Icon()};
         var page=new ChristmasPage();
         using var window=new CardWindow(settings,canvas,page);
         canvas.Content=page;
+        Super.ScreenSync=false;
         window.Load+=async ()=>{
             SynchronizationContext.SetSynchronizationContext(new WindowContext());
             page.StartLoop();
             try{
                 await page.PrepareNative();
+                if(Environment.GetEnvironmentVariable("CHRISTMAS_VSYNC")=="off")window.VSync=OpenTK.Windowing.Common.VSyncMode.Off;
+                if(Environment.GetEnvironmentVariable("CHRISTMAS_VSYNC")=="adaptive")window.VSync=OpenTK.Windowing.Common.VSyncMode.Adaptive;
+                if(Environment.GetEnvironmentVariable("CHRISTMAS_FINISH")=="1")Card.AfterPaint=OpenTK.Graphics.OpenGL4.GL.Finish;
+                if(Environment.GetEnvironmentVariable("CHRISTMAS_SWEEP") is string sweep){await page.Sweep(sweep);window.Close();}
                 if(Environment.GetEnvironmentVariable("CHRISTMAS_SMOKE") is string path){
                     await page.CheckPlayback(path);
                     window.Close();

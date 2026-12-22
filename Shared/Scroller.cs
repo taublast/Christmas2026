@@ -54,7 +54,7 @@ sealed partial class Card
             DropShadowOffsetX=1,DropShadowOffsetY=3
         };
         banner=new ScrollingBanner{
-            Padding=new Thickness(0,2),IsBanner=true,Orientation=ScrollOrientation.Horizontal,
+            Padding=new Thickness(0,2),IsBanner=true,AutoCache=false,Orientation=ScrollOrientation.Horizontal,
             HorizontalOptions=LayoutOptions.Fill,VerticalOptions=LayoutOptions.Start,
             InputTransparent=true,SkipRendering=true,AccessibilityRole=DrawnUi.Models.Aria.RolePresentation,
             Content=new SkiaLayout{UseCache=SkiaCacheType.Operations,Children={lettering}}

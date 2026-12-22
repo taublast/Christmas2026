@@ -96,6 +96,101 @@ public sealed partial class ChristmasPage
         }
     }
 #if (DEBUG && WINDOWS) || CHRISTMAS_OPENTK
+    internal async Task Sweep(string path)
+    {
+        for(int i=0;i<150&&card.RenderedFrames<2;i++)await Task.Delay(100);
+        var u=CardQuality.Preset(3);
+        var mode=Environment.GetEnvironmentVariable("CHRISTMAS_SWEEP_MODE")??"";
+        CardQuality alt=mode switch {"shadows"=>u with {Shadows=512},"probe"=>u with {Probe=64},"scale"=>u with {Base=90,Minimum=90},
+            "msaa"=>u with {Msaa=0},"lod"=>u with {Lod=95},"bloom"=>u with {Bloom=50},_=>u};
+        var runs=new List<(string,CardQuality)>{("Ultra",u),("Ultra",u)};
+        for(int i=0;i<6;i++){runs.Add((mode+" alt",alt));runs.Add(("Ultra",u));}
+        if(mode=="hold")runs=[("Ultra",u),("Ultra",u),("Ultra",u)];
+        if(mode=="aa")runs=[("warm",u),("aa4",u),("aa2",u with {Msaa=2}),("aa0",u with {Msaa=0}),("aa4",u),("aa2",u with {Msaa=2}),("aa0",u with {Msaa=0})];
+        if(mode=="hold"&&Environment.GetEnvironmentVariable("CHRISTMAS_NO3D")=="1")card.IsVisible=false;
+        if(mode=="")runs=[("High",CardQuality.Preset(2)),("Ultra",u),("Ultra same",u),("Ultra MSAA off",u with {Msaa=0}),
+            ("Ultra shadows 256",u with {Shadows=256}),("Ultra shadows off",u with {Shadows=0}),("Ultra reflections off",u with {Probe=0}),
+            ("Ultra bloom 0",u with {Bloom=0}),("Ultra DoF 0",u with {Focus=0}),("Ultra point lights off",u with {Lights=false}),
+            ("Ultra snow 0",u with {Snow=0}),("Ultra LOD 50",u with {Lod=50}),("Ultra resolution 50%",u with {Base=50,Minimum=50}),
+            ("Ultra again",u),("Ultra again",u)];
+        if(mode=="shots"){
+            // Phone Medium preset at fixed full resolution, so adaptive scaling cannot hide per-shot GPU cost.
+            var m=new CardQuality(100,100,256,32,Lod:50,LightCount:2,AutoBudget:false);
+            async Task<double> Fps(){
+                await Task.Delay(1500);
+                int n=card.Paints;var t=System.Diagnostics.Stopwatch.StartNew();
+                await Task.Delay(4000);
+                return (card.Paints-n)/t.Elapsed.TotalSeconds;
+            }
+            void Log(string name,double fps)=>File.AppendAllText(path,System.FormattableString.Invariant($"{name,-26} {fps:0.0} fps  batches {card.SB} tris {card.ST}\n"));
+            card.Tune(m);await Fps();
+            (int s,float u,string n)[] shots=[(3,0,"idle"),(0,.5f,"s0 mid"),(1,.5f,"s1 mid"),(2,0,"s2 climb 0%"),(2,.25f,"s2 climb 25%"),(2,.5f,"s2 climb 50%"),(2,.75f,"s2 climb 75%"),(2,.98f,"s2 climb 98%"),(3,0,"idle")];
+            double worst=1e9;(int s,float u,string n) bad=default;
+            foreach(var shot in shots){
+                card.ForceSection=shot.s;card.ForceU=shot.u;
+                double f=await Fps();Log(shot.n,f);
+                if(f<worst){worst=f;bad=shot;}
+            }
+            card.ForceSection=bad.s;card.ForceU=bad.u;
+            (string,CardQuality,bool)[] cuts=[("worst again",m,false),("  DoF 0",m with {Focus=0},false),("  bloom 0",m with {Bloom=0},false),("  shadows off",m with {Shadows=0},false),
+                ("  reflections off",m with {Probe=0},false),("  point lights off",m with {Lights=false},false),("  snow 0",m with {Snow=0},false),("  LOD 25",m with {Lod=25},false),
+                ("  resolution 50%",m with {Base=50,Minimum=50},false),("  no needles",m,true),("worst again",m,false)];
+            foreach(var (name,q,bare) in cuts){
+                card.HideNeedles=bare;card.Tune(q);
+                Log(bad.n+" "+name,await Fps());
+            }
+            card.HideNeedles=false;
+            return;
+        }
+        if(mode=="moves"){
+            var m=new CardQuality(100,100,256,32,Lod:50,LightCount:2,AutoBudget:false);
+            if(Environment.GetEnvironmentVariable("CHRISTMAS_DOF") is string d)m=m with {Focus=int.Parse(d)};
+            if(Environment.GetEnvironmentVariable("CHRISTMAS_LEVEL") is string lv)m=CardQuality.Preset(int.Parse(lv)) with {Base=100,Minimum=100,AutoBudget=false};
+            if(Environment.GetEnvironmentVariable("CHRISTMAS_LIGHTS")=="0")m=m with {Lights=false};
+            card.HideNeedles=Environment.GetEnvironmentVariable("CHRISTMAS_NEEDLES")=="0";
+            card.Tune(m);await Task.Delay(3000);
+            for(int pass=0;pass<2;pass++)
+            foreach(int section in new[]{0,1,2}){
+                foreach(bool move in new[]{true}){
+                    card.ForceSection=section;card.ForceU=.5f;
+                    await Task.Delay(1000);
+                    int n=card.Paints;long pk=card.PaintTicks;var t=System.Diagnostics.Stopwatch.StartNew();
+                    while(t.Elapsed.TotalSeconds<7.68){
+                        if(move)card.ForceU=(float)(t.Elapsed.TotalSeconds/7.68);
+                        await Task.Delay(4);
+                    }
+                    int frames=card.Paints-n;
+                    File.AppendAllText(path,System.FormattableString.Invariant($"s{section} {(move?"moving":"frozen")}  {frames/t.Elapsed.TotalSeconds:0.0} fps  paint {(card.PaintTicks-pk)*1000.0/System.Diagnostics.Stopwatch.Frequency/Math.Max(1,frames):0.00} ms  batches {card.SB} tris {card.ST}\n"));
+                }
+            }
+            return;
+        }
+        if(mode=="features"){
+            async Task Step(string name){
+                await Task.Delay(2500);
+                int n=card.Paints;var t=System.Diagnostics.Stopwatch.StartNew();
+                await Task.Delay(5000);
+                File.AppendAllText(path,$"{name,-22} {(card.Paints-n)/t.Elapsed.TotalSeconds:0.0} fps\n");
+            }
+            card.Tune(u);
+            await Step("Ultra");await Step("Ultra");
+            foreach(var f in Enum.GetValues<DrawnUi.Add3d.WorldFeatures3D>()){
+                if((int)f==0)continue;
+                card.DisabledFeatures=f;await Step("no "+f);
+            }
+            card.DisabledFeatures=default;await Step("Ultra");
+            card.HideNeedles=true;await Step("no needles");card.HideNeedles=false;
+            await Step("Ultra");
+            return;
+        }
+        foreach(var (name,q) in runs){
+            card.Tune(q);
+            await Task.Delay(2500);
+            int n=card.Paints;long pk=card.PaintTicks;var t=System.Diagnostics.Stopwatch.StartNew();
+            await Task.Delay(5000);
+            File.AppendAllText(path,$"{name,-26} {(card.Paints-n)/t.Elapsed.TotalSeconds:0.0} fps paint={(card.PaintTicks-pk)*1000d/System.Diagnostics.Stopwatch.Frequency/Math.Max(1,card.Paints-n):0.0}ms  {card.Resolution} batches={card.SB} probe={card.SP} tris={card.ST}\n");
+        }
+    }
     internal async Task CheckPlayback(string path)
     {
         for(int i=0;i<150&&card.RenderedFrames<2;i++)await Task.Delay(100);

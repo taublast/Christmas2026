@@ -3,13 +3,9 @@ namespace Christmas;
 // Developers may tune each preset independently until reload. Only preset index
 // is persisted. AutoBudget chooses initial resolution within preset range.
 internal sealed record CardQuality(int Base,int Minimum,int Shadows,int Probe,
-    int Msaa=0,int Focus=20,int Bloom=40,bool Lights=true,int Snow=90,bool AutoBudget=true,int Lod=75,int LightCount=5)
+    int Msaa=0,bool Smaa=false,int Focus=70,int Bloom=40,bool Lights=true,int Snow=90,bool AutoBudget=true,int Lod=75,int LightCount=5)
 {
-#if CHRISTMAS_MSAA2
-    public const int HighMsaa=2,MsaaStep=2;
-#else
-    public const int HighMsaa=0,MsaaStep=4;
-#endif
+    public const int HighMsaa=0,MsaaStep=2;
     public static string MsaaLabel(int samples)=>samples==0?"Off":samples+"×";
     public float BloomStrength=>Bloom*.01f*.39f;
     public bool Adaptive=>Minimum<Base;

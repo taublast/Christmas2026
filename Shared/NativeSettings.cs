@@ -133,10 +133,18 @@ public sealed partial class ChristmasPage
         Dial(1,"Depth of field",0,150,10,()=>Current().Focus,n=>Apply(Current() with {Focus=n}),second:true);
         Dial(2,"Bloom",0,150,10,()=>Current().Bloom,n=>Apply(Current() with {Bloom=n}),second:true);
         Dial(3,"MSAA",0,4,CardQuality.MsaaStep,()=>Current().Msaa,n=>Apply(Current() with {Msaa=n}),CardQuality.MsaaLabel,true);
-        var lights=Label("",8,217,170,true);
+        // SMAA runs on OpenGL heads only. Vulkan and Metal heads keep full-width lights toggle.
+        bool smaa=OperatingSystem.IsWindows()||OperatingSystem.IsLinux();
+        if(smaa){
+            var edges=Label("",8,217,84,true);
+            edges.Padding=new Thickness(0,8);
+            edges.Button(()=>Apply(Current() with {Smaa=!Current().Smaa}));
+            updates.Add(()=>{edges.IsVisible=effects;edges.Text="SMAA · "+(Current().Smaa?"On":"Off");});
+        }
+        var lights=Label("",smaa?94:8,217,smaa?86:170,true);
         lights.Padding=new Thickness(0,8);
         lights.Button(()=>Apply(Current() with {Lights=!Current().Lights}));
-        updates.Add(()=>{lights.IsVisible=effects;lights.Text="Point lights · "+(Current().Lights?"On":"Off");});
+        updates.Add(()=>{lights.IsVisible=effects;lights.Text=(smaa?"Lights · ":"Point lights · ")+(Current().Lights?"On":"Off");});
         if(card.CanPreviewChristmas){
             var preview=Label("",12,257,268,true);
             preview.BackgroundColor=Color.FromRgb(48,47,92);

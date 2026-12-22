@@ -23,10 +23,11 @@
     <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" Version="4.159.0-rc.1.26567.13" />
     <PackageReference Include="HarfBuzzSharp" Version="15.0.0.100-rc.1.26567.13" />
     <PackageReference Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="15.0.0.100-rc.1.26567.13" />
+    <PackageReference Include="DrawnUi.Blazor.Core" Version="$(DrawnUiVersion)" />
     <PackageReference Include="DrawnUi.Blazor.Wasm" Version="$(DrawnUiVersion)" />
     <PackageReference Include="DrawnUi.Blazor.Game" Version="$(DrawnUiVersion)" />
     <PackageReference Include="DrawnUi.Blazor.Add3d" Version="$(Add3dPackageVersion)" />
-    <PackageReference Include="DrawnUi.Audio" Version="1.11.0.10-pre3" />
+    <PackageReference Include="DrawnUi.Audio" Version="1.11.0.10-audio1" />
     <Content Include="../Shared/Assets/Solstice.ttf" Link="wwwroot/ChristmasDigits.ttf" />
     <Content Include="../Maui/appicon.ico" Link="wwwroot/favicon.ico" />
     <Content Include="../Shared/Assets/greatvibes-GreatVibes-Regular.ttf" Link="wwwroot/ChristmasScript.ttf" />

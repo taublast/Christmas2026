@@ -15,6 +15,7 @@ sealed partial class Card
     readonly List<M> poses=[];
     Random rng=new(1225);
     float R()=>rng.NextSingle();
+    internal bool HideNeedles;
     void Put(Mesh3D mesh,V rgb,M m,bool shine=false)
     {
         if(!groups.TryGetValue((mesh,rgb,shine),out var list)) groups[(mesh,rgb,shine)]=list=[];
@@ -184,6 +185,7 @@ sealed partial class Card
         Shot(w);
         if(withCandles)Mixer(a);
         if(profile)FilterScene(a);
+        if(HideNeedles){var gone=M.CreateTranslation(0,0,1000);foreach(var range in profileRanges)if(range.bit==1)Array.Fill(a,gone,range.first,range.count);}
         a[star]=M.CreateRotationY(-orbit+.42f*Sin(clock)+Tau*Min(1,burst/1.65f))*M.CreateTranslation(Tip);
         for(int i=0;i<twinkle.Length;i++){
             float t=.43f+.23f*Sin(i*21.8f+clock*3.2f)+.13f*Cos(i+clock*4.6f);

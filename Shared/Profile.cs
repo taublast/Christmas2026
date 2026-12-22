@@ -11,6 +11,27 @@ sealed partial class Card
     static double Now()=>Stopwatch.GetTimestamp()*1000d/Stopwatch.Frequency;
     double startSample,paintMs,animateMs,beginUpdate;
     int[] modes=[0,128,4,8,16,32,64,1,2,256,512,1024,0,319,318,316,312,304,288,256,0,64,0];
+    // Test switches. Browser: query options. Android: adb shell setprop debug.christmas.opts "log=1,play=1,dof=0".
+    internal bool AutoPlay;
+    void TestOptions(string[] options){
+        foreach(var o in options){
+            if(o.StartsWith("pin=")&&int.TryParse(o[4..],out int pin)){Quality=Quality with {Base=pin,Minimum=pin,AutoBudget=false};FixedQuery=true;}
+            if(o.StartsWith("dof=")&&int.TryParse(o[4..],out int dof))Quality=Quality with {Focus=dof};
+            if(o=="log=1")LogScale=true;
+            if(o.StartsWith("bloom=")&&int.TryParse(o[6..],out int bloom))Quality=Quality with {Bloom=bloom};
+            if(o.StartsWith("shadows=")&&int.TryParse(o[8..],out int shadows))Quality=Quality with {Shadows=shadows};
+            if(o.StartsWith("probe=")&&int.TryParse(o[6..],out int probe))Quality=Quality with {Probe=probe};
+            if(o=="no3d=1")IsVisible=false;
+            if(o.StartsWith("dof=")||o.StartsWith("bloom=")||o.StartsWith("shadows=")||o.StartsWith("probe=")||o.StartsWith("smaa="))FixedQuery=true;
+            if(o=="smaa=1"||o=="smaa=0")Quality=Quality with {Smaa=o=="smaa=1"};
+            if(o=="lights=0")Quality=Quality with {Lights=false};
+            if(o.StartsWith("snow=")&&int.TryParse(o[5..],out int snow))Quality=Quality with {Snow=snow};
+            if(o.StartsWith("lod=")&&int.TryParse(o[4..],out int lod))Quality=Quality with {Lod=lod};
+            if(o=="needles=0")HideNeedles=true;
+            if(o=="play=1")AutoPlay=true;
+            if(o.StartsWith("shot=")){var v=o[5..].Split(':');ForceSection=int.Parse(v[0]);ForceU=v.Length>1?int.Parse(v[1])*.01f:.5f;}
+        }
+    }
     void InitProfile(){
 #if DEBUG
         CanPreviewChristmas=true;
@@ -18,6 +39,13 @@ sealed partial class Card
 #if CHRISTMAS_NATIVE
         withCandles=withFire=withSound=true;
         previousScale=Add3dSettings.RenderScale;
+#if ANDROID
+        try{
+            using var get=Java.Lang.Runtime.GetRuntime().Exec("getprop debug.christmas.opts");
+            using var reader=new System.IO.StreamReader(get.InputStream);
+            TestOptions(reader.ReadToEnd().Trim().Split(',',StringSplitOptions.RemoveEmptyEntries));
+        }catch{}
+#endif
 #else
         using var location=System.Runtime.InteropServices.JavaScript.JSHost.GlobalThis.GetPropertyAsJSObject("location");
         var q=location?.GetPropertyAsString("search")??"";
@@ -31,6 +59,7 @@ sealed partial class Card
             if(options.Contains("scale=100")||Quality.Msaa>0)
                 Quality=Quality with {Base=100,Minimum=100,AutoBudget=false};
         }
+        TestOptions(options);
         checkDigits=options.Contains("digits=1");
         withSound=!options.Contains("sound=0");
         withCandles=!options.Contains("candles=0");
@@ -56,9 +85,8 @@ sealed partial class Card
     {
 
         Msaa=Quality.Msaa>0;
-#if CHRISTMAS_MSAA2
         MsaaSamples=Quality.Msaa==2?2:4;
-#endif
+        Smaa=Quality.Smaa;
         double now=Now();
         double elapsed=now-lastPaint;
         lastPaint=now;

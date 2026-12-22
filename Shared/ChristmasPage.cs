@@ -136,6 +136,8 @@ sealed partial class Card : SkiaWorld3D
     int measuredFrames;
 #endif
     internal int RenderedFrames {get; private set;}
+    internal static Action AfterPaint;internal static bool LogScale;long logAt;int logFrames;
+    internal int Paints;internal long PaintTicks;internal ulong SB,SP,ST;
     protected override void Paint(DrawingContext ctx)
     {
         var r=ctx.Destination;
@@ -143,8 +145,28 @@ sealed partial class Card : SkiaWorld3D
         aspect=r.Width/r.Height;
         if(!profile)FitDisplay((int)r.Width,(int)r.Height);
         double t=profile?Now():0;
+        long pt=System.Diagnostics.Stopwatch.GetTimestamp();
         base.Paint(ctx);
+        AfterPaint?.Invoke();
+        PaintTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-pt;
         if(RenderedFrames<2&&World!=null&&World.Stats.Batches>0)RenderedFrames++;
+        Paints++;if(World!=null){var st=World.Stats;SB=st.Batches;SP=st.ProbeBatches;ST=st.Triangles;}
+        if(AutoPlay&&Paints==180){AutoPlay=false;ToggleShow();}
+        if(LogScale&&World!=null){
+            long tick=System.Diagnostics.Stopwatch.GetTimestamp();
+            logFrames++;
+            if(logAt==0)logAt=tick;
+            else if(tick-logAt>=System.Diagnostics.Stopwatch.Frequency){
+                var z=World.Stats;
+                string line=FormattableString.Invariant($"SCALE {Add3dSettings.RenderScale:F2} fps {logFrames*(double)System.Diagnostics.Stopwatch.Frequency/(tick-logAt):F1} batches {z.Batches} tris {z.Triangles} shadow {z.ShadowBatches} screen {z.ScreenBatches} planar {z.PlanarBatches} probeFaces {z.ProbeFaces} probeBatches {z.ProbeBatches}");
+#if ANDROID
+                Android.Util.Log.Info("Christmas",line);
+#else
+                Console.WriteLine(line);
+#endif
+                logAt=tick;logFrames=0;
+            }
+        }
 #if ANDROID && DEBUG
         measuredFrames++;
         long now=Environment.TickCount64;
