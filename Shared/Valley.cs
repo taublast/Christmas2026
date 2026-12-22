@@ -16,6 +16,8 @@ sealed partial class Card
         var c=(a+b)*.5f;
         return new(x.X,x.Y,x.Z,0,d.X,d.Y,d.Z,0,z.X,z.Y,z.Z,0,c.X,c.Y,c.Z,1);
     }
+    // Own mesh so level of detail never swaps in the coarse distant ball: the moon is always far and its outline is the whole look.
+    static readonly Mesh3D Moon=Mesh3D.LatheSmooth(Enumerable.Range(0,33).Select(i=>(Max(0,Sin(i*PI/32)),-Cos(i*PI/32))).ToArray(),96);
     static Mesh3D Grid(int nx,int nz,Func<float,float,V> sample)
     {
         var v=new V[(nx+1)*(nz+1)];var n=new V[v.Length];var uv=new Vector2[v.Length];
@@ -62,7 +64,7 @@ sealed partial class Card
             Put(starMesh,new(.63f,.74f,1),Place(Rad(R()*Tau)*65+V.UnitY*(5+R()*38),r,r,r),true);
         }
         V moon=new(2,15,-46);
-        Put(Ball,new(1.6f,1.72f,2f),Place(moon,1.56f,1.56f,1.56f),true);
+        Put(Moon,new(1.6f,1.72f,2f),Place(moon,1.56f,1.56f,1.56f),true);
         // Soft lunar aureole. Bloom handles bright disk. Lamp glow includes a streak.
         int haze=w.Add(Grid(1,1,(u,v)=>new V((u-.5f)*19,(.5f-v)*19,0)),new V(1));
         using(var b=new SKBitmap(256,256)){
