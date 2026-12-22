@@ -50,7 +50,7 @@ sealed partial class Card
     int measuredWidth,measuredHeight,framesInWindow,settleFrames,goodWindows,slowWindows;
     double lastPaint,windowMs;
     float floor,ceiling,steadyScale;
-    float ShotScale()=>OperatingSystem.IsAndroid()&&playing&&lastRow/64==2&&steadyScale<=.31f
+    float ShotScale()=>CardQuality.IsMobile&&playing&&lastRow/64==2&&steadyScale<=.31f
         ?Math.Max(floor,steadyScale-.05f):steadyScale;
     void FitDisplay(int width,int height)
     {
@@ -72,7 +72,7 @@ sealed partial class Card
             steadyScale=Quality.Adaptive&&Quality.AutoBudget?
                 Math.Clamp(MathF.Sqrt((CardQuality.IsMobile?460000:1000000)/pixels),floor,ceiling):ceiling;
             Add3dSettings.RenderScale=ShotScale();
-            settleFrames=OperatingSystem.IsAndroid()?8:30;
+            settleFrames=CardQuality.IsMobile?8:30;
             framesInWindow=goodWindows=slowWindows=0;
             windowMs=0;
             return;
@@ -95,11 +95,11 @@ sealed partial class Card
         framesInWindow=0;
         float scale=steadyScale;
         // Leave headroom for camera cuts. Avoid allocating larger targets mid-show.
-        if(!OperatingSystem.IsAndroid()||scale>=.30f||floor>=.30f)
+        if(!CardQuality.IsMobile||scale>=.30f||floor>=.30f)
             goodWindows=fps>=59.8?goodWindows+1:0;
         float next=fps<58.5?Math.Max(floor,scale-(fps<50?.14f:.06f)):
             !playing&&goodWindows>=12?Math.Min(ceiling,scale+.06f):scale;
-        if(OperatingSystem.IsAndroid()&&floor<.30f&&ceiling>=.30f&&next<.31f){
+        if(CardQuality.IsMobile&&floor<.30f&&ceiling>=.30f&&next<.31f){
             // Ignore isolated slow windows around cuts. Recover after sustained headroom.
             slowWindows=fps<35&&shot==scale?slowWindows+1:0;
             if(scale>.30f)next=.30f;
