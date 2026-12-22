@@ -20,6 +20,12 @@ public sealed partial class ChristmasPage
 
     /// <summary>Head reports real window state to callback. Full screen can end outside settings (Esc, system button).</summary>
     public static Action<Action<bool>> ReadFullScreen;
+
+    /// <summary>
+    /// Optional. Head may hold back saving a full screen change it did not ask for,
+    /// and drop it when app turns out to be quitting. Null: saved at once.
+    /// </summary>
+    public static Action<Action> SaveWindowChange;
     bool fullScreen;
 
     /// <summary>Heads call once their window exists, to bring back saved full screen.</summary>
@@ -325,7 +331,7 @@ public sealed partial class ChristmasPage
             if(!restored||real==fullScreen)return;
             fullScreen=real;
             Refresh();
-            Save();
+            if(SaveWindowChange!=null)SaveWindowChange(Save);else Save();
             Open(false);
         });
 

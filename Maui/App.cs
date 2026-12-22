@@ -90,6 +90,14 @@ public sealed class App : Microsoft.Maui.Controls.Application
             Console.WriteLine($"Christmas: window state read, live {live}, full {MacFull(MacWindow())}");
             if(live)report(MacFull(MacWindow()));
         });
+
+        // Quit starts by leaving full screen, before app hears of quit. So a window change is saved
+        // only if app still runs a moment later: quitting in full screen starts in full screen next time.
+        ChristmasPage.SaveWindowChange=save=>CoreFoundation.DispatchQueue.MainQueue.DispatchAfter(
+            new CoreFoundation.DispatchTime(CoreFoundation.DispatchTime.Now,TimeSpan.FromSeconds(2)),()=>{
+                Console.WriteLine($"Christmas: window change save, closing {closing}");
+                if(!closing)save();
+            });
         ChristmasPage.SetFullScreen=on=>MainThread.BeginInvokeOnMainThread(()=>{
             var mac=MacWindow();
             Console.WriteLine($"Christmas: full screen {on} asked, main thread {Foundation.NSThread.IsMain}, window {(mac!=null)}, now full {MacFull(mac)}");
