@@ -33,11 +33,11 @@ internal sealed record CardQuality(int Base,int Minimum,int Shadows,int Probe,
     public static CardQuality Preset(int level)=>level switch {
         0 when IsMobile=>new(75,25,256,0,Lod:25,LightCount:1),
         1 when IsMobile=>new(90,25,256,32,Lod:50,LightCount:2),
-        2 when IsMobile=>new(100,65,512,64,Msaa:HighMsaa,Lod:45),
         0=>new(75,40,256,0,Lod:25),
         1=>new(90,45,256,32,Lod:50),
         3=>new(100,100,1024,128,Msaa:4,Lod:100),
-        _=>new(100,65,512,64,Msaa:HighMsaa)
+        // High: SMAA on for desktops, where OpenGL heads offer it.
+        _=>new(100,65,512,64,Msaa:HighMsaa,Smaa:!IsMobile,Lod:45)
     };
 }
 
