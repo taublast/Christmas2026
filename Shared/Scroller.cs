@@ -18,12 +18,12 @@ sealed partial class Card
     internal const string Host="Blazor WebAssembly";
 #endif
     const string Greeting =
-        "Merry Xmas, everyone! Taublast proudly presents .NET XMAS 2026 demo on SkiaSharp canvas. "+
-        "Featuring new .NET add-ons for 3D and audio.   "+
-        ".NET MAUI, WPF, OpenTK, Blazor, WebAssembly… Desktop, mobile and browser.   "+
-        "DrawnUi.Audio for .NET is playing 6 TRACKER CHANNELS MIXED IN REAL TIME — TAP CANDLES!   "+
-        "3D scene rendered in real time using shared graphics context between SkiaSharp and DrawnUi Add3D...   "+
-        "Alpha versions of both add-ons coming soon! Merry Christmas to you and your families! May all your wishes come true!";
+        "Merry Xmas, everyone! Taublast proudly presents .NET SkiaSharp canvas hosting XMAS 2026 3D demo!   "+
+        "Featuring new .NET lightweight add-ons for audio and 3D to use with C# inside your apps!   "+
+        ".NET MAUI, WPF, OpenTK, Blazor, WebAssembly… Desktop, mobile and browser! DEMO CODE in repo!   "+
+        " TAP THE CANDLES! Add-on DrawnUi.Audio for .NET is playing 6 TRACKER CHANNELS MIXED IN REAL TIME.   "+
+        "Real-time 3D scene shares graphics context between SkiaSharp and DrawnUi Add3D ADD-ON...   "+
+        "Alpha versions of OPEN-SOURCE MIT libs coming soon! Merry Christmas to you and your families! LOVE YOU ALL! May all your wishes come true!   ";
     string Greetings;
     // Multiple spaces are timing gaps in motion. Single spaces preserve source mapping across label wraps.
     internal string ScrollerText=>string.Join(" ",Greetings.TrimEnd().Split(' ',StringSplitOptions.RemoveEmptyEntries));
