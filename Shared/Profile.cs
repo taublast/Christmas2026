@@ -70,7 +70,7 @@ sealed partial class Card
             floor=Quality.Adaptive?Quality.Minimum/100f:ceiling;
             // Pixel budget chooses initial scale only. Both preset bounds remain reachable.
             steadyScale=Quality.Adaptive&&Quality.AutoBudget?
-                Math.Clamp(MathF.Sqrt((OperatingSystem.IsAndroid()?460000:1000000)/pixels),floor,ceiling):ceiling;
+                Math.Clamp(MathF.Sqrt((CardQuality.IsMobile?460000:1000000)/pixels),floor,ceiling):ceiling;
             Add3dSettings.RenderScale=ShotScale();
             settleFrames=OperatingSystem.IsAndroid()?8:30;
             framesInWindow=goodWindows=slowWindows=0;

@@ -23,8 +23,8 @@ internal sealed record CardQuality(int Base,int Minimum,int Shadows,int Probe,
 #endif
     public static int DefaultLevel=>IsMobile?1:2;
     public static CardQuality Preset(int level)=>level switch {
-        0 when OperatingSystem.IsAndroid()=>new(75,25,256,0,Lod:25,LightCount:1),
-        1 when OperatingSystem.IsAndroid()=>new(90,25,256,32,Lod:50,LightCount:2),
+        0 when IsMobile=>new(75,25,256,0,Lod:25,LightCount:1),
+        1 when IsMobile=>new(90,25,256,32,Lod:50,LightCount:2),
         0=>new(75,40,256,0,Lod:25),
         1=>new(90,45,256,32,Lod:50),
         3=>new(100,100,1024,128,Msaa:4,Lod:100),
