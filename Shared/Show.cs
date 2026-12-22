@@ -39,13 +39,27 @@ sealed partial class Card
     ModSong score;
     double silentSeconds;
 
+    const float SoundLevel=.44f;
+    bool soundOn=true;
+
+    /// <summary>Master sound switch. Music keeps playing silently, so show and candles stay in step.</summary>
+    internal bool SoundOn
+    {
+        get=>soundOn;
+        set
+        {
+            soundOn=value;
+            if(output!=null)output.Volume=value?SoundLevel:0;
+        }
+    }
+
     void PrepareScore()
     {
         score=Carol.Arrange();
         if(!withSound)return;
         if(OperatingSystem.IsBrowser())AppContext.SetData("DrawnUi.Audio.BrowserAheadMs",AheadMs);
         output=DrawnUi.Audio.Audio.Open();
-        output.Volume=.44f;
+        output.Volume=soundOn?SoundLevel:0;
         player=new(output);
         player.Load(score);
         if(OperatingSystem.IsBrowser())visualClock=output.Generator(DrawnUi.Audio.AudioLayout.Mono,SyncVisuals);

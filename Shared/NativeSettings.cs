@@ -12,6 +12,9 @@ public sealed partial class ChristmasPage
 
     // Desktop heads and Android set these before creating page. Row hides where unset.
     public static Action<bool> SetFullScreen;
+
+    /// <summary>Head reports real window state to callback. Full screen can end outside settings (Esc, system button).</summary>
+    public static Action<Action<bool>> ReadFullScreen;
     bool fullScreen;
 
     /// <summary>Heads call once their window exists, to bring back saved full screen.</summary>
@@ -56,6 +59,7 @@ public sealed partial class ChristmasPage
                 string key=line[..cut],value=line[(cut+1)..];
                 if(key=="level")level=Math.Clamp(int.Parse(value),0,3);
                 else if(key=="fps")ShowFps=value=="1";
+                else if(key=="sound")card.SoundOn=value=="1";
                 else if(key=="full")fullScreen=value=="1";
                 else if(key.Length==2&&key[0]=='q'&&key[1] is >='0' and <='3'&&Unpack(value) is {} q)presets[key[1]-'0']=q;
             }
@@ -66,7 +70,7 @@ public sealed partial class ChristmasPage
             if(!keep)return;
             try{
                 Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile));
-                File.WriteAllLines(SettingsFile,new[]{"level="+level,"fps="+(ShowFps?1:0),"full="+(fullScreen?1:0)}
+                File.WriteAllLines(SettingsFile,new[]{"level="+level,"fps="+(ShowFps?1:0),"full="+(fullScreen?1:0),"sound="+(card.SoundOn?1:0)}
                     .Concat(presets.Select((q,i)=>"q"+i+"="+Pack(q))));
             }catch{ /* Settings stay for this launch. */ }
         }
@@ -134,8 +138,12 @@ public sealed partial class ChristmasPage
         const string gear="""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.6 2.7 2 .9L19 4.2l2.8 3-1.6 2.3.7 2 2.1.6v3.1l-2.7.5-1 1.9.9 2.3-3 2-2-1.6-2 .4-.8 2.3H9.5l-.7-2.8-2-.9-2.3 1-2-3 1.4-2-.6-2.2L1 12V9l2.9-.5 1-1.9-.7-2 3-2 2 1.5Z"/><circle cx="12" cy="12" r="3.5"/></g></svg>""";
         const string close="""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="white" stroke-width="2"/></svg>""";
 
+        // Runs each time panel opens. Set once rows exist.
+        Action opened=null;
+
         void Open(bool show)
         {
+            if(show)opened?.Invoke();
             dismiss.IsVisible=panel.IsVisible=show;
             icon.SvgString=show?close:gear;
             button.AccessibilityLabel=show?"Close settings":"Graphics settings";
@@ -248,9 +256,10 @@ public sealed partial class ChristmasPage
             Apply(q with {Minimum=min,Base=max,AutoBudget=false});
         }
 
-        // Order: window, counter, overall quality, resolution, detail, edges, effects, lights, reset.
+        // Order: window, sound, counter, overall quality, resolution, detail, edges, effects, lights, reset.
         if(SetFullScreen!=null)
             Toggle("Full screen",()=>OnOff(fullScreen),()=>{fullScreen=!fullScreen;SetFullScreen(fullScreen);Save();Refresh();Open(false);});
+        Toggle("Sound",()=>OnOff(card.SoundOn),()=>{card.SoundOn=!card.SoundOn;Save();Refresh();});
         Toggle("Display FPS",()=>OnOff(ShowFps),()=>{ShowFps=!ShowFps;Save();Refresh();});
 
         Dial("Quality",0,3,1,()=>level,n=>{level=n;card.Tune(Current());Refresh();Save();},n=>names[n]);
@@ -289,6 +298,13 @@ public sealed partial class ChristmasPage
             updates.Add(()=>preview.Text=card.PreviewChristmas?"Restore live countdown":"Preview Christmas · 0");
             y+=46;
         }
+
+        opened=()=>ReadFullScreen?.Invoke(real=>{
+            if(real==fullScreen)return;
+            fullScreen=real;
+            Refresh();
+            Save();
+        });
 
         // Panel is as tall as its list, up to room window gives; then list scrolls.
         list.HeightRequest=y+8;

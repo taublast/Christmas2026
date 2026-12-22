@@ -31,6 +31,7 @@ static class Program
             if(PresentationSource.FromVisual(window)?.CompositionTarget is System.Windows.Interop.HwndTarget target)
                 target.BackgroundColor=night;
         };
+        ChristmasPage.ReadFullScreen=report=>window.Dispatcher.BeginInvoke(()=>report(window.WindowStyle==WindowStyle.None));
         ChristmasPage.SetFullScreen=on=>window.Dispatcher.BeginInvoke(()=>{
             // Borderless first, so maximized window covers taskbar.
             window.WindowState=WindowState.Normal;

@@ -112,6 +112,8 @@ sealed partial class Card
             Put(Sprig,Pine*.4f,M.CreateScale(.39f,.65f,.36f+.23f*u)*M.CreateRotationX(.135f)*M.CreateRotationY(a)*M.CreateTranslation(anchor));
 
         }
+        Put(Collar,Gold,Place(NetBall+V.UnitY*NetSize,NetSize,NetSize,NetSize));
+        Put(Hook,Gold,M.CreateScale(NetSize*.17f,NetSize*.18f,NetSize*.218f)*M.CreateRotationX(PI*.5f)*M.CreateTranslation(NetBall+V.UnitY*NetSize*1.32f));
         for(int i=0;i<19;i++){
             float angle=(i-5)*Tau/19;
             float h=.32f+.36f*R(),size=.405f+R()*.22f;
@@ -122,6 +124,8 @@ sealed partial class Card
             Put(Ribbon,V.One,Place(new(0,h/2,0),.092f,h+.006f,size+.01f,PI/2)*mat);
             Put(Ribbon,V.One,Place(new(0,h/2,0),.099f,h+.012f,size+.01f)*mat);
             Put(Ball,Gold,Place(new(0,h+.048f,0),.061f,.049f,.052f)*mat);
+            // Front gift carries .NET tag on its camera side.
+            if(i==5)netTag=Place(new(0,h*.5f,size/2+.012f),size*.8f,size*.4f,.012f)*mat;
             foreach(int side in new[]{-1,1})Put(Bow,Gold,M.CreateScale(.115f,.055f,.114f)*M.CreateRotationZ(side*.43f)*M.CreateTranslation(side*.1f,h+.068f,0)*mat);
         }
     }

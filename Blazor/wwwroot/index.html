@@ -102,6 +102,11 @@
             // Settings close once screen mode changes.
             document.querySelector(".xmas-settings header button")?.click();
         };
+        // Full screen can end outside settings (Esc, browser button): keep its switch in step.
+        for (const name of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(name, () => {
+            const box = document.querySelector('.xmas-switch input[onchange*="christmasFullScreen"]');
+            if (box) box.checked = christmasIsFullScreen();
+        });
         // Match Cars at startup. Resizing desktop window must not switch presets.
         globalThis.christmasMobile = /Android/i.test(navigator.userAgent) ||
             (matchMedia("(pointer: coarse)").matches && devicePixelRatio >= 2);

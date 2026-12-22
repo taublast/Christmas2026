@@ -1,10 +1,57 @@
 using static System.MathF;
+using M = System.Numerics.Matrix4x4;
+using V = System.Numerics.Vector3;
 namespace Christmas;
 
 sealed partial class Card
 {
     static readonly Mesh3D[] Wrapping=Enumerable.Range(0,4).Select(_=>Mesh3D.Cuboid(1,1,1)).ToArray();
     static readonly Mesh3D Ribbon=Mesh3D.Cuboid(1,1,1);
+
+    // .NET bauble: place, size and turn that brings its lettering toward camera side of tree.
+    static readonly V NetBall=new(.3f,2.2f,1.44f);
+    const float NetSize=.17f,NetTurn=.42f;
+    M netTag;
+
+    // ".NET" in round-capped strokes on .NET purple: no font needed on any head.
+    // Bauble map wraps around sphere, so lettering repeats on both sides.
+    static Texture3D NetTexture(bool bauble)
+    {
+        int w=bauble?512:256,h=bauble?256:128;
+        using var bitmap=new SKBitmap(w,h);
+        using var c=new SKCanvas(bitmap);
+        c.Clear(new SKColor(81,43,212));
+        using var ink=new SKPaint{
+            IsAntialias=true,
+            Style=SKPaintStyle.Stroke,
+            StrokeCap=SKStrokeCap.Round,
+            StrokeJoin=SKStrokeJoin.Round,
+            Color=SKColors.White
+        };
+
+        void Word(float left,float top,float size)
+        {
+            float wide=size*.62f,gap=size*.26f,x=left;
+            ink.StrokeWidth=size*.17f;
+            c.DrawPoint(x,top+size,ink);
+            x+=gap;
+            c.DrawPoints(SKPointMode.Polygon,[new(x,top+size),new(x,top),new(x+wide,top+size),new(x+wide,top)],ink);
+            x+=wide+gap;
+            c.DrawPoints(SKPointMode.Polygon,[new(x+wide,top),new(x,top),new(x,top+size),new(x+wide,top+size)],ink);
+            c.DrawLine(x,top+size/2,x+wide*.82f,top+size/2,ink);
+            x+=wide+gap;
+            c.DrawLine(x,top,x+wide,top,ink);
+            c.DrawLine(x+wide/2,top,x+wide/2,top+size,ink);
+        }
+
+        if(bauble){
+            Word(w*.25f-78,h/2-28,56);
+            Word(w*.75f-78,h/2-28,56);
+        }
+        else Word(w/2-88,h/2-32,64);
+        using var image=SKImage.FromBitmap(bitmap);
+        return Texture3D.FromImage(image);
+    }
 
     // One map per instanced group, generated only at scene creation.
     static Texture3D GiftTexture(int style)

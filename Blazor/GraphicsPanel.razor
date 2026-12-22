@@ -21,6 +21,7 @@
                     @* Plain handler: browsers accept full screen only straight from a tap. *@
                     <label class="xmas-switch">Full screen<input type="checkbox" checked="@Full" onchange="christmasFullScreen(this.checked)"/></label>
                 }
+                <label class="xmas-switch">Sound<input type="checkbox" checked="@Scene.SoundOn" @onchange="e=>SetSound((bool)e.Value)"/></label>
                 <label class="xmas-switch">Display FPS<input type="checkbox" checked="@Page.ShowFps" @onchange="e=>SetFps((bool)e.Value)"/></label>
                 <QualityDial Title="Quality" Text="@Names[level]" Value="level" Max="3" Changed="SelectLevel"/>
                 <div class="xmas-levels">
@@ -95,6 +96,7 @@
         try{
             string fps=((IJSInProcessRuntime)JS).Invoke<string>("localStorage.getItem",FpsKey);
             if(fps!=null)Page.ShowFps=fps=="1";
+            if(((IJSInProcessRuntime)JS).Invoke<string>("localStorage.getItem",SoundKey)=="0")Scene.SoundOn=false;
         }catch(JSException){ /* Storage may be blocked in embedded browsers. */ }
         if(Scene.FixedQuery){settings[level]=Scene.Quality;return;}
         string saved=null;
@@ -107,7 +109,7 @@
         Scene.Tune(Q);
     }
 
-    const string FpsKey="xmas3d.fps";
+    const string FpsKey="xmas3d.fps",SoundKey="xmas3d.sound";
 
     bool Ask(string name)
     {
@@ -118,6 +120,13 @@
     bool CanFull=>Ask("christmasCanFullScreen");
 
     bool Full=>Ask("christmasIsFullScreen");
+
+    void SetSound(bool on)
+    {
+        Scene.SoundOn=on;
+        try{((IJSInProcessRuntime)JS).InvokeVoid("localStorage.setItem",SoundKey,on?"1":"0");}
+        catch(JSException){ /* Session setting remains usable. */ }
+    }
 
     void SetFps(bool on)
     {

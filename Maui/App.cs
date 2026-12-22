@@ -48,6 +48,8 @@ public sealed class App : Microsoft.Maui.Controls.Application
 #if WINDOWS
 
         Window shown=null;
+        ChristmasPage.ReadFullScreen=report=>MainThread.BeginInvokeOnMainThread(()=>report(
+            (shown?.Handler?.PlatformView as Microsoft.UI.Xaml.Window)?.AppWindow.Presenter.Kind==Microsoft.UI.Windowing.AppWindowPresenterKind.FullScreen));
         ChristmasPage.SetFullScreen=on=>MainThread.BeginInvokeOnMainThread(()=>(shown?.Handler?.PlatformView as Microsoft.UI.Xaml.Window)?.AppWindow.SetPresenter(
             on?Microsoft.UI.Windowing.AppWindowPresenterKind.FullScreen:Microsoft.UI.Windowing.AppWindowPresenterKind.Default));
 
@@ -67,13 +69,20 @@ public sealed class App : Microsoft.Maui.Controls.Application
 #elif MACCATALYST
 
         // Green-button full screen of Mac window.
-        ChristmasPage.SetFullScreen=on=>MainThread.BeginInvokeOnMainThread(()=>{
+        Foundation.NSObject MacWindow()
+        {
             var app=ObjCRuntime.Runtime.GetNSObject(Send(ObjCRuntime.Class.GetHandle("NSApplication"),ObjCRuntime.Selector.GetHandle("sharedApplication")));
             var windows=app?.ValueForKey(new Foundation.NSString("windows")) as Foundation.NSArray;
-            if(windows==null||windows.Count==0)return;
-            var mac=windows.GetItem<Foundation.NSObject>(0);
-            bool full=(((Foundation.NSNumber)mac.ValueForKey(new Foundation.NSString("styleMask"))).UInt64Value&(1UL<<14))!=0;
-            if(full!=on)mac.PerformSelector(new ObjCRuntime.Selector("toggleFullScreen:"),null,0);
+            return windows==null||windows.Count==0?null:windows.GetItem<Foundation.NSObject>(0);
+        }
+
+        bool MacFull(Foundation.NSObject mac)=>mac!=null&&
+            (((Foundation.NSNumber)mac.ValueForKey(new Foundation.NSString("styleMask"))).UInt64Value&(1UL<<14))!=0;
+
+        ChristmasPage.ReadFullScreen=report=>MainThread.BeginInvokeOnMainThread(()=>report(MacFull(MacWindow())));
+        ChristmasPage.SetFullScreen=on=>MainThread.BeginInvokeOnMainThread(()=>{
+            var mac=MacWindow();
+            if(mac!=null&&MacFull(mac)!=on)mac.PerformSelector(new ObjCRuntime.Selector("toggleFullScreen:"),null,0);
         });
 
 #endif

@@ -57,6 +57,7 @@ static class Program
         };
         CardWindow shown=null;
         ChristmasPage.SetFullScreen=on=>{if(shown!=null)shown.WindowState=on?WindowState.Fullscreen:WindowState.Normal;};
+        ChristmasPage.ReadFullScreen=report=>report(shown?.WindowState==WindowState.Fullscreen);
         var page=new ChristmasPage();
         using var window=new CardWindow(settings,canvas,page);
         shown=window;
