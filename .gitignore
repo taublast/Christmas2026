@@ -8,3 +8,4 @@ obj/
 *.aab
 .DS_Store
 out/
+.wrangler/
