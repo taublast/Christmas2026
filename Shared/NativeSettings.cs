@@ -84,6 +84,7 @@ public sealed partial class ChristmasPage
         Label("Display FPS",8,49,150);
         var showFps=new SkiaSwitch{
             AccessibilityLabel="Display FPS",IsToggled=ShowFps,
+            ColorFrameOn=Color.FromRgb(164,149,255),ColorFrameOff=Color.FromRgb(76,82,110),ColorThumbOn=Colors.White,ColorThumbOff=Colors.White,
             WidthRequest=50,HeightRequest=32,Margin=new Thickness(0,42,10,0),
             HorizontalOptions=LayoutOptions.End,VerticalOptions=LayoutOptions.Start
         };
