@@ -77,8 +77,7 @@ sealed partial class Card
         // Align travel to device pixels at refresh cadence. Animation runs in layout units.
         double density=RenderingScale>0?RenderingScale:1;
 #if ANDROID
-        // Read initialized rate. Querying display again in 1.11.0.10-pre1
-        // resets DrawnUI's Android animation clock to 60 Hz.
+        // Use rate DrawnUI measured at startup.
         double hz=Super.RefreshRate;
 #else
         double hz=Super.GetDisplayRefreshRate(60);

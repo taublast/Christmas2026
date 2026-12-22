@@ -1,0 +1,38 @@
+# Christmas 2026: notes for AI agents
+
+Real-time 3D Christmas card in C#. One shared implementation runs on 6 heads: Blazor WebAssembly, WPF, OpenTK,
+and .NET MAUI for Windows, Android and iOS.
+
+## Layout
+
+- `Shared/`: the whole card, compiled into every head through `Shared/Christmas.props`.
+  - `ChristmasPage.cs`: root page, input, accessibility of the page itself.
+  - `Scene.cs`, `Tree.cs`, `Deer.cs`, `Gifts.cs`, `Lodge.cs`, `Valley.cs`, `Snowfield.cs`: 3D world built in code on `World3DGl`.
+  - `Show.cs`, `Carol.cs`, `Mixer.cs`, `Tracker/`: music (6-channel tracker song), camera shots, timing.
+  - `Letters.cs`, `Scroller.cs`, `ScrollingBanner.cs`, `Credits.cs`: 2D overlay drawn with DrawnUI controls.
+  - `Quality.cs`, `Profile.cs`, `Detail.cs`: presets, adaptive resolution, level of detail.
+- `Blazor/`, `Wpf/`, `OpenTk/`, `Maui/`: thin heads, startup only.
+- `dev/publish.ps1`: web build for hosting.
+
+## Libraries
+
+- [DrawnUI](https://drawnui.net): drawn UI on SkiaSharp, the same controls on every head.
+- DrawnUI Add3D (`World3DGl`, `SkiaWorld3D`): 3D world with shadows, glows, particles, probes and post effects.
+- DrawnUI Audio: sound and music mixing.
+
+Package versions are pinned in `Directory.Build.props`.
+
+## Skills for agents
+
+Public DrawnUI skills: https://github.com/DrawnUi/DrawnUi.Skills. Load `drawnui`, `drawnui-fluent` and
+`drawnui-3d` before changing this card; `drawnui-blazor` and `drawnui-web-tweaks` for the web head.
+
+## Build
+
+See [README.md](README.md). Quick checks:
+
+```powershell
+dotnet run --project OpenTk -c Release -r win-x64
+dotnet publish Blazor -c Release -p:CompressionEnabled=false -o Blazor/bin/card
+dotnet build Maui -f net11.0-android -c Debug -t:Install
+```

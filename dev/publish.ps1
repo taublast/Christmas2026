@@ -23,7 +23,7 @@ foreach ($f in 'favicon.ico', 'graphics.css', 'og.jpg') {
 Set-Content $index $html -NoNewline
 
 # index.html must never be cached at the edge or in the browser.
-# ponytail: no immutable rule for _framework, blazor.webassembly.js has no fingerprint.
+# No long cache rule for _framework: blazor.webassembly.js has no fingerprint.
 @'
 /
   Cache-Control: no-cache

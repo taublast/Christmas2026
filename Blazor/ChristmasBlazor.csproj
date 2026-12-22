@@ -8,10 +8,6 @@
     <RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>
   </PropertyGroup>
   <Import Project="../Shared/Christmas.props" />
-  <!-- pre1 lacks .NET 11 workaround for Mono AOT sgen-alloc.c:409. -->
-  <ItemGroup Condition="'$(RunAOTCompilation)' == 'true'">
-    <_AOT_InternalForceInterpretAssemblies Include="HarfBuzzSharp.dll;SkiaSharp.Skottie.dll;SkiaSharp.dll" />
-  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.0" PrivateAssets="all" />
