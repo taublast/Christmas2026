@@ -82,6 +82,7 @@ public sealed class App : Microsoft.Maui.Controls.Application
         ChristmasPage.ReadFullScreen=report=>MainThread.BeginInvokeOnMainThread(()=>report(MacFull(MacWindow())));
         ChristmasPage.SetFullScreen=on=>MainThread.BeginInvokeOnMainThread(()=>{
             var mac=MacWindow();
+            Console.WriteLine($"Christmas: full screen {on} asked, main thread {Foundation.NSThread.IsMain}, window {(mac!=null)}, now full {MacFull(mac)}");
             if(mac!=null&&MacFull(mac)!=on)mac.PerformSelector(new ObjCRuntime.Selector("toggleFullScreen:"),null,0);
         });
 
@@ -133,7 +134,7 @@ public sealed class App : Microsoft.Maui.Controls.Application
 #if MACCATALYST
 
             // Mac: full screen asked during launch aborts the app when its transition ends
-            // (UIKit: unbalanced state freeze). Ask only once Mac window is key, one main loop turn later.
+            // (UIKit: unbalanced state freeze). Ask only once Mac window is key, half a second later, on main thread.
             bool asked=false;
 
             void Restore()
@@ -142,8 +143,11 @@ public sealed class App : Microsoft.Maui.Controls.Application
                 var mac=MacWindow();
                 if(mac==null||!((Foundation.NSNumber)mac.ValueForKey(new Foundation.NSString("isKeyWindow"))).BoolValue)return;
                 asked=true;
-                Console.WriteLine("Christmas: Mac window key, restoring saved window state");
-                MainThread.BeginInvokeOnMainThread(page.RestoreWindow);
+                Console.WriteLine($"Christmas: Mac window key, main thread {Foundation.NSThread.IsMain}, restoring saved window state in 500 ms");
+
+                // Short wait on main queue: launch activation still settles when window turns key.
+                CoreFoundation.DispatchQueue.MainQueue.DispatchAfter(
+                    new CoreFoundation.DispatchTime(CoreFoundation.DispatchTime.Now,TimeSpan.FromMilliseconds(500)),page.RestoreWindow);
             }
 
             Foundation.NSNotificationCenter.DefaultCenter.AddObserver(new Foundation.NSString("NSWindowDidBecomeKeyNotification"),_=>Restore());
