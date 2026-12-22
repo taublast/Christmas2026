@@ -39,8 +39,11 @@ public sealed partial class ChristmasPage
 
 #if CHRISTMAS_NATIVE
 
-    static string SettingsFile=>Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Christmas2026","settings.txt");
+    // Mac: Application Support. Local application data maps into Documents there,
+    // and macOS asks permission for Documents before first window.
+    static string SettingsFile=>Path.Combine(CardQuality.IsMac
+        ?Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"Library","Application Support")
+        :Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Christmas2026","settings.txt");
 
     static string[] ReadSaved()=>File.ReadAllLines(SettingsFile);
 
