@@ -39,12 +39,12 @@
         <MauiIcon Include="appicon.svg" ForegroundFile="tree.svg">
             <ForegroundScale Condition="$(TargetFramework.Contains('-android'))">0.70</ForegroundScale>
         </MauiIcon>
-        <MauiSplashScreen Include="splash.svg" Color="#0D152D" BaseSize="128,128" />
+        <MauiSplashScreen Include="splash.svg" Color="#512BD4" BaseSize="128,128" />
         <MauiFont Include="$(CardFonts)" Link="Resources/Fonts/%(Filename)%(Extension)" />
         <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
         <PackageReference Include="DrawnUi.Maui" Version="$(DrawnUiVersion)" />
         <PackageReference Include="DrawnUi.Maui.Game" Version="$(DrawnUiVersion)" />
         <PackageReference Include="DrawnUi.Maui.Add3d" Version="$(Add3dPackageVersion)" />
-        <PackageReference Include="DrawnUi.Audio" Version="1.11.0.10-pre6" />
+        <PackageReference Include="DrawnUi.Audio" Version="$(AudioPackageVersion)" />
     </ItemGroup>
 </Project>

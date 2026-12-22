@@ -9,8 +9,8 @@
   <ItemGroup>
     <PackageReference Include="DrawnUi.OpenTk" Version="$(DrawnUiVersion)" />
     <PackageReference Include="DrawnUi.OpenTk.Game" Version="$(DrawnUiVersion)" />
-    <PackageReference Include="DrawnUi.OpenTk.Add3d" Version="$(Add3dPackageVersion)" />
-    <PackageReference Include="DrawnUi.Audio" Version="1.11.0.10-pre6" />
+    <PackageReference Include="DrawnUi.OpenTk.Add3d" Version="$(Add3dOpenTkVersion)" />
+    <PackageReference Include="DrawnUi.Audio" Version="$(AudioPackageVersion)" />
     <!-- Linux: Skia and text shaping natives are separate packages there. -->
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0-rc.1.26567.13" />
     <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0.100-rc.1.26567.13" />

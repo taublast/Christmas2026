@@ -13,7 +13,7 @@
     <PackageReference Include="DrawnUi.Wpf" Version="$(DrawnUiVersion)" />
     <PackageReference Include="DrawnUi.Wpf.Game" Version="$(DrawnUiVersion)" />
     <PackageReference Include="DrawnUi.Wpf.Add3d" Version="$(Add3dPackageVersion)" />
-    <PackageReference Include="DrawnUi.Audio" Version="1.11.0.10-pre6" />
+    <PackageReference Include="DrawnUi.Audio" Version="$(AudioPackageVersion)" />
     <Content Include="$(CardFonts)" Link="fonts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 </Project>
