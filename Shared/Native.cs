@@ -254,7 +254,25 @@ public sealed partial class ChristmasPage
         await Task.Delay(500);
         if(!card.IsPlaying||card.AudioPosition==paused)throw new Exception("Resume");
         card.ToggleShow();
-        File.WriteAllText(path,$"Tracker {start} -> {live} -> paused {paused} -> {card.AudioPosition}. 3D batches rendered, 6 channel switches, pause and resume passed.");
+        string screen="";
+
+#if !CHRISTMAS_OPENTK
+
+        // Full screen round trip through same hooks settings use. OpenTK window calls belong to its own thread.
+        if(ChristmasPage.SetFullScreen!=null&&ChristmasPage.ReadFullScreen!=null){
+            foreach(bool on in new[]{true,false}){
+                ChristmasPage.SetFullScreen(on);
+                await Task.Delay(1500);
+                var read=new TaskCompletionSource<bool>();
+                ChristmasPage.ReadFullScreen(read.SetResult);
+                if(await read.Task!=on)throw new Exception("Full screen state reads "+!on+" after set "+on);
+            }
+            screen=" Full screen on and off read back.";
+        }
+
+#endif
+
+        File.WriteAllText(path,$"Tracker {start} -> {live} -> paused {paused} -> {card.AudioPosition}. 3D batches rendered, 6 channel switches, pause and resume passed."+screen);
     }
 
 #endif
