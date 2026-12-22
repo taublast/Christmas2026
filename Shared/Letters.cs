@@ -2,12 +2,22 @@ namespace Christmas;
 
 internal static class Countdown
 {
-    internal static TimeSpan Until(DateTime now)
+    // Test clock: CHRISTMAS_NOW=2026-12-25T00:14:50 starts card at that moment, time then runs on.
+    static readonly TimeSpan shift=DateTime.TryParse(Environment.GetEnvironmentVariable("CHRISTMAS_NOW"),
+        System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out var start)?start-DateTime.Now:TimeSpan.Zero;
+
+    internal static DateTime Now=>DateTime.Now+shift;
+
+    /// <summary>
+    /// Before December 25: time left. First 15 minutes of Christmas: zero (greeting shows).
+    /// Then until year ends: time since Christmas began, counting up.
+    /// </summary>
+    internal static (TimeSpan span,bool after) At(DateTime now)
     {
         var date=new DateTime(now.Year,12,25);
-        if(now.Date==date)return TimeSpan.Zero;
-        if(now>date)date=date.AddYears(1);
-        return date-now;
+        if(now<date)return (date-now,false);
+        var since=now-date;
+        return since<TimeSpan.FromMinutes(15)?(TimeSpan.Zero,false):(since,true);
     }
 }
 
@@ -163,18 +173,20 @@ public sealed partial class ChristmasPage
             shownSecond=-1;
         }
         if(!visible)return;
-        var left=card.PreviewChristmas?TimeSpan.Zero:
-            card.FixedDigits?new TimeSpan(8,18,38,58):Countdown.Until(DateTime.Now);
+        var (left,after)=card.PreviewChristmas?(TimeSpan.Zero,false):
+            card.FixedDigits?(new TimeSpan(8,18,38,58),false):Countdown.At(Countdown.Now);
         bool selecting=digits[3].SelectionLength>0||title.SelectionLength>0;
-        if(selecting&&shownSecond>=0&&(shownSecond==0)==(left==TimeSpan.Zero))return;
+        if(selecting&&shownSecond!=-1&&(shownSecond==0)==(left==TimeSpan.Zero))return;
         title.RotationY=4*Math.Sin(phase*.61);
-        long total=(long)Math.Ceiling(left.TotalSeconds);
-        if(total!=shownSecond){
-            shownSecond=total;
-            bool merry=total==0;
+        // Counting down shows second still running; counting up shows seconds already passed.
+        long total=after?(long)Math.Floor(left.TotalSeconds):(long)Math.Ceiling(left.TotalSeconds);
+        long shown=after?-total-1:total;
+        if(shown!=shownSecond){
+            shownSecond=shown;
+            bool merry=!after&&total==0;
             wish.IsVisible=merry;
-            heading.AccessibilityLabel=merry?"Merry":"Countdown to";
-            heading.Text=merry?"M E R R Y":"C O U N T D O W N   T O";
+            heading.AccessibilityLabel=merry?"Merry":after?"Time after":"Countdown to";
+            heading.Text=merry?"M E R R Y":after?"T I M E   A F T E R":"C O U N T D O W N   T O";
             var t=TimeSpan.FromSeconds(total);
             Span<int> values=stackalloc int[]{t.Days,t.Hours,t.Minutes,t.Seconds};
             for(int i=0;i<4;i++){
@@ -184,8 +196,8 @@ public sealed partial class ChristmasPage
                 if(clockScale>0)digits[i].FontSize=Math.Round(clockScale*(values[i]>99?62:80));
             }
         }
-        double age=total-left.TotalSeconds;
-        digits[3].RotationX=card.FixedDigits||total==0?0:age<.16?48*Math.Pow(1-age/.16,2):age>.9?-48*Math.Pow((age-.9)/.1,2):0;
+        double age=after?left.TotalSeconds-total:total-left.TotalSeconds;
+        digits[3].RotationX=card.FixedDigits||!after&&total==0?0:age<.16?48*Math.Pow(1-age/.16,2):age>.9?-48*Math.Pow((age-.9)/.1,2):0;
     }
 
     void UpdateChannels()
