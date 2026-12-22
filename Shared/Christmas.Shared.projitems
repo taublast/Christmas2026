@@ -35,7 +35,22 @@
     <Compile Include="$(MSBuildThisFileDirectory)Tracker\ModSong.cs" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Models, music and pictures travel inside every head. Fonts go through each head's own font pipeline. -->
-    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Assets\*" Exclude="$(CardFonts);$(MSBuildThisFileDirectory)Assets\Rubik-Bold.ttf;$(MSBuildThisFileDirectory)Assets\Orbitron-*;$(MSBuildThisFileDirectory)Assets\ShortStack-*" LogicalName="Christmas.%(Filename)%(Extension)" />
+    <!-- Embedded in every head. -->
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Assets\BerkshireSwash-OFL.txt" LogicalName="Christmas.BerkshireSwash-OFL.txt" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Assets\BerkshireSwash-Regular.ttf" LogicalName="Christmas.BerkshireSwash-Regular.ttf" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Assets\Reindeer.glb" LogicalName="Christmas.Reindeer.glb" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Assets\Rubik-OFL.txt" LogicalName="Christmas.Rubik-OFL.txt" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Assets\cormorantgaramond-OFL.txt" LogicalName="Christmas.cormorantgaramond-OFL.txt" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Assets\greatvibes-OFL.txt" LogicalName="Christmas.greatvibes-OFL.txt" />
+    <!-- Fonts: each head ships them through its own font pipeline (CardFonts in Directory.Build.props). -->
+    <None Include="$(MSBuildThisFileDirectory)Assets\OpenSans-Regular.ttf" />
+    <None Include="$(MSBuildThisFileDirectory)Assets\OpenSans-Semibold.ttf" />
+    <None Include="$(MSBuildThisFileDirectory)Assets\Orbitron-Bold.ttf" />
+    <None Include="$(MSBuildThisFileDirectory)Assets\Orbitron-OFL.txt" />
+    <None Include="$(MSBuildThisFileDirectory)Assets\Rubik-Bold.ttf" />
+    <None Include="$(MSBuildThisFileDirectory)Assets\ShortStack-OFL.txt" />
+    <None Include="$(MSBuildThisFileDirectory)Assets\ShortStack-Regular.ttf" />
+    <None Include="$(MSBuildThisFileDirectory)Assets\Solstice.ttf" />
+    <None Include="$(MSBuildThisFileDirectory)Assets\greatvibes-GreatVibes-Regular.ttf" />
   </ItemGroup>
 </Project>

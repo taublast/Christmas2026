@@ -51,6 +51,10 @@ sealed partial class Card
 
 #if CHRISTMAS_NATIVE
 
+        // Test runs on heads without a system property or query string pass the same option list here.
+        if(Environment.GetEnvironmentVariable("CHRISTMAS_OPTS") is string opts)
+            TestOptions(opts.Split(',',StringSplitOptions.RemoveEmptyEntries));
+
         withCandles=withFire=withSound=true;
         previousScale=Add3dSettings.RenderScale;
 

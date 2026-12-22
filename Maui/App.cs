@@ -34,6 +34,14 @@ public static class MauiProgram
 
 public sealed class App : Microsoft.Maui.Controls.Application
 {
+
+#if MACCATALYST
+
+    [System.Runtime.InteropServices.DllImport("/usr/lib/libobjc.dylib",EntryPoint="objc_msgSend")]
+    static extern IntPtr Send(IntPtr receiver,IntPtr selector);
+
+#endif
+
     protected override Window CreateWindow(IActivationState state)
     {
 
@@ -54,6 +62,18 @@ public sealed class App : Microsoft.Maui.Controls.Application
             bars.SystemBarsBehavior=AndroidX.Core.View.WindowInsetsControllerCompat.BehaviorShowTransientBarsBySwipe;
             if(on)bars.Hide(AndroidX.Core.View.WindowInsetsCompat.Type.SystemBars());
             else bars.Show(AndroidX.Core.View.WindowInsetsCompat.Type.SystemBars());
+        });
+
+#elif MACCATALYST
+
+        // Green-button full screen of Mac window.
+        ChristmasPage.SetFullScreen=on=>MainThread.BeginInvokeOnMainThread(()=>{
+            var app=ObjCRuntime.Runtime.GetNSObject(Send(ObjCRuntime.Class.GetHandle("NSApplication"),ObjCRuntime.Selector.GetHandle("sharedApplication")));
+            var windows=app?.ValueForKey(new Foundation.NSString("windows")) as Foundation.NSArray;
+            if(windows==null||windows.Count==0)return;
+            var mac=windows.GetItem<Foundation.NSObject>(0);
+            bool full=(((Foundation.NSNumber)mac.ValueForKey(new Foundation.NSString("styleMask"))).UInt64Value&(1UL<<14))!=0;
+            if(full!=on)mac.PerformSelector(new ObjCRuntime.Selector("toggleFullScreen:"),null,0);
         });
 
 #endif
@@ -81,7 +101,7 @@ public sealed class App : Microsoft.Maui.Controls.Application
 #endif
 
         var window=new Window(host){
-            Title="Christmas 2026"
+            Title="Christmas 2026 - MAUI"
         };
 
 #if WINDOWS

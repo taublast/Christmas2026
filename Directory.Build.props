@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <DrawnUiVersion>1.11.0.10-perf3</DrawnUiVersion>
+    <DrawnUiVersion>1.11.0.10-pre6</DrawnUiVersion>
     <RestoreAdditionalProjectSources Condition="Exists('C:/Nugets')">$(RestoreAdditionalProjectSources);C:/Nugets</RestoreAdditionalProjectSources>
     <Add3dPackageVersion>$(DrawnUiVersion)</Add3dPackageVersion>
     <!-- Fonts every head ships through its own font pipeline. -->

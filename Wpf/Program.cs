@@ -20,7 +20,7 @@ static class Program
         };
         var night=System.Windows.Media.Color.FromRgb(7,12,27);
         var window=new Window{
-            Title="Christmas 2026",
+            Title="Christmas 2026 - WPF",
             Width=1280,
             Height=800,
             Background=new System.Windows.Media.SolidColorBrush(night),

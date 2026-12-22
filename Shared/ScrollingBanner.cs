@@ -1,7 +1,7 @@
 namespace Christmas;
 
-// Adapted from Nick Kovalsky's Sandbox/SomeFun/ScrollingBanner.cs (DrawnUI 53f8d0424).
-// Preserve FUN's measured point distance, linear animator and viewport scrolling.
+// Adapted from DrawnUI Sandbox/SomeFun/ScrollingBanner.cs sample.
+// This control is for max smooth scrolling, uses speed adapted to display scale.
 internal sealed class ScrollingBanner : SkiaScrollLooped
 {
     public ScrollingBanner()

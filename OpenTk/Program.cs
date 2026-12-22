@@ -46,7 +46,7 @@ static class Program
             Gestures=GesturesMode.Enabled
         };
         var settings=new NativeWindowSettings{
-            Title="Christmas 2026",
+            Title="Christmas 2026 - OpenTK",
             ClientSize=Environment.GetEnvironmentVariable("CHRISTMAS_SIZE") is string size?new(int.Parse(size.Split('x')[0]),int.Parse(size.Split('x')[1])):new(1280,800),
             API=ContextAPI.OpenGL,
             Profile=ContextProfile.Core,

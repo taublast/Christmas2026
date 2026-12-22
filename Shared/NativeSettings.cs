@@ -69,6 +69,7 @@ public sealed partial class ChristmasPage
         int switches=SetFullScreen==null?1:2;
         // Rows below switches: Graphics / Effects heading, then dials.
         int top=switches*38;
+
         var panel=new SkiaShape{
             WidthRequest=292,
             HeightRequest=(card.CanPreviewChristmas?354:314)+top,
@@ -79,16 +80,19 @@ public sealed partial class ChristmasPage
             BackgroundColor=ink.WithAlpha(.97f),
             StrokeColor=Color.FromRgb(89,95,136),
             StrokeWidth=1,
+
             // Panel sits over 3D that repaints every frame: one picture, redrawn when a setting changes.
-            UseCache=SkiaCacheType.GPU,
+            UseCache=SkiaCacheType.GPU, // !!!
             IsVisible=false
         };
+
         var dismiss=new SkiaShape{
             HorizontalOptions=LayoutOptions.Fill,
             VerticalOptions=LayoutOptions.Fill,
             BackgroundColor=Colors.Transparent,
             IsVisible=false
         };
+        
         var button=new SkiaShape{
             WidthRequest=44,
             HeightRequest=44,
@@ -98,11 +102,12 @@ public sealed partial class ChristmasPage
             VerticalOptions=LayoutOptions.Start,
             BackgroundColor=ink.WithAlpha(.88f),
             StrokeWidth=0,
-            UseCache=SkiaCacheType.GPU,
+            UseCache=SkiaCacheType.Operations,
             AccessibilityLabel="Graphics settings",
             AccessibilityRole=DrawnUi.Models.Aria.RoleButton,
             AccessibilityCanInteract=true
         };
+
         var icon=new SkiaSvg{
             WidthRequest=23,
             HeightRequest=23,
@@ -112,6 +117,7 @@ public sealed partial class ChristmasPage
             InputTransparent=true,
             AccessibilityRole=DrawnUi.Models.Aria.RolePresentation
         };
+
         button.Children.Add(icon);
         const string gear="""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.6 2.7 2 .9L19 4.2l2.8 3-1.6 2.3.7 2 2.1.6v3.1l-2.7.5-1 1.9.9 2.3-3 2-2-1.6-2 .4-.8 2.3H9.5l-.7-2.8-2-.9-2.3 1-2-3 1.4-2-.6-2.2L1 12V9l2.9-.5 1-1.9-.7-2 3-2 2 1.5Z"/><circle cx="12" cy="12" r="3.5"/></g></svg>""";
         const string close="""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="white" stroke-width="2"/></svg>""";
