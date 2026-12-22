@@ -10,6 +10,39 @@ Open [Christmas2026.slnx](Christmas2026.slnx) in Visual Studio. [Shared](Shared)
 
 Desktop defaults to High. Phones and tablets default to Medium. Browser uses Cars device detection and honors saved presets.
 
+## Features
+
+3D scene, with DrawnUI Add3D:
+
+- Real-time 3D inside SkiaSharp canvas, sharing one graphics context with 2D interface drawn over it
+- Tree, valley, cabins, gifts and ornaments built in C# code as instanced meshes
+- glTF model with PBR textures (reindeer)
+- PBR materials: metallic, roughness, self-lit and double-sided surfaces
+- Sun light with shadow map, cast and receive set per surface
+- Warm point lights around tree
+- Reflection probe: baubles mirror scene around them
+- Glow sprites for tree lights, candles and star
+- GPU particles: snowfall, flurry and star sparks
+- Post-processing: depth of field, bloom, contrast and saturation
+- Antialiasing: MSAA x2 / x4 and SMAA
+- Level of detail by distance
+- Adaptive 3D resolution, interface stays at full resolution
+- Orbit and zoom with touch, mouse and wheel
+
+Sound, with DrawnUI Audio:
+
+- 6-channel tracker music mixed in real time
+- Tap a candle to mute or restore its channel
+
+Interface, with DrawnUI:
+
+- Live countdown to Christmas with animated digits and scroller text
+- Settings in one list: full screen, FPS counter, quality presets and every effect above
+- Settings saved between launches
+- Keyboard and screen reader support
+
+1 shared C# project, 4 heads: .NET MAUI (Android, iOS, Mac Catalyst, Windows), WPF, OpenTK and Blazor WebAssembly.
+
 ## Local builds
 
 Use .NET 11 and workloads for selected targets. [Directory.Build.props](Directory.Build.props) pins DrawnUI packages and adds C:/Nugets when present. Elsewhere, configure NuGet feed containing matching packages. Add3D packages supply native binaries. For iOS and Mac Catalyst use Mac with Xcode and applicable signing credentials.
