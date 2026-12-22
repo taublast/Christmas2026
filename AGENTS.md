@@ -8,7 +8,7 @@ no game engine. The app is the same C# on every head; the 3D renderer is a nativ
 
 ## Layout
 
-- `Shared/`: the whole card, compiled into every head through `Shared/Christmas.props`.
+- `Shared/`: the whole card, a shared project (`Shared/Christmas.Shared.shproj` + `.projitems`) that every head imports. Each head csproj defines its own symbols: `CHRISTMAS_NATIVE` plus `CHRISTMAS_MAUI`, `CHRISTMAS_OPENTK` or `CHRISTMAS_WPF`; browser head defines `CHRISTMAS_BLAZOR`. New shared file = new `Compile` line in `Christmas.Shared.projitems`.
   - `ChristmasPage.cs`: root page, input, accessibility of the page itself.
   - `Scene.cs`, `Tree.cs`, `Deer.cs`, `Gifts.cs`, `Lodge.cs`, `Valley.cs`, `Snowfield.cs`: 3D world built in code on `World3DGl`.
   - `Show.cs`, `Carol.cs`, `Mixer.cs`, `Tracker/`: music (6-channel tracker song), camera shots, timing.

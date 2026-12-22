@@ -2,10 +2,19 @@
   <PropertyGroup>
     <DrawnUiVersion>1.11.0.10-perf3</DrawnUiVersion>
     <RestoreAdditionalProjectSources Condition="Exists('C:/Nugets')">$(RestoreAdditionalProjectSources);C:/Nugets</RestoreAdditionalProjectSources>
+    <Add3dPackageVersion>$(DrawnUiVersion)</Add3dPackageVersion>
+    <!-- Fonts every head ships through its own font pipeline. -->
+    <CardAssets>$(MSBuildThisFileDirectory)Shared\Assets\</CardAssets>
+    <CardFonts>$(CardAssets)Solstice.ttf;$(CardAssets)greatvibes-GreatVibes-Regular.ttf;$(CardAssets)OpenSans-*.ttf</CardFonts>
     <RootNamespace>Christmas</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>annotations</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup Condition="Exists('$(ChristmasMsaaFeed)') and '$(ChristmasMsaaFeed)' != ''">
+    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);$(ChristmasMsaaFeed)</RestoreAdditionalProjectSources>
+    <DefineConstants>$(DefineConstants);CHRISTMAS_MSAA2</DefineConstants>
+    <Add3dPackageVersion>1.11.0.10-pre3.msaa.2</Add3dPackageVersion>
   </PropertyGroup>
   <Import Project="Directory.Build.props.user" Condition="Exists('Directory.Build.props.user')" />
 </Project>

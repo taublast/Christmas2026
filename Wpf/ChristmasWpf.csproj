@@ -5,9 +5,9 @@
     <UseWPF>true</UseWPF>
     <ApplicationIcon>../Maui/appicon.ico</ApplicationIcon>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <DefineConstants>$(DefineConstants);CHRISTMAS_WPF</DefineConstants>
+    <DefineConstants>$(DefineConstants);CHRISTMAS_NATIVE;CHRISTMAS_WPF</DefineConstants>
   </PropertyGroup>
-  <Import Project="../Shared/Christmas.props" />
+  <Import Project="../Shared/Christmas.Shared.projitems" Label="Shared" />
   <ItemGroup>
     <Using Include="System.IO"/>
     <PackageReference Include="DrawnUi.Wpf" Version="$(DrawnUiVersion)" />

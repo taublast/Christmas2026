@@ -3,9 +3,9 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <ApplicationIcon>../Maui/appicon.ico</ApplicationIcon>
-    <DefineConstants>$(DefineConstants);CHRISTMAS_OPENTK</DefineConstants>
+    <DefineConstants>$(DefineConstants);CHRISTMAS_NATIVE;CHRISTMAS_OPENTK</DefineConstants>
   </PropertyGroup>
-  <Import Project="../Shared/Christmas.props" />
+  <Import Project="../Shared/Christmas.Shared.projitems" Label="Shared" />
   <ItemGroup>
     <PackageReference Include="DrawnUi.OpenTk" Version="$(DrawnUiVersion)" />
     <PackageReference Include="DrawnUi.OpenTk.Game" Version="$(DrawnUiVersion)" />

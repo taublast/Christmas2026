@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>5b0c3f0e-7d2a-4c1e-9a54-c2026d1225aa</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>Christmas</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Carol.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ChristmasPage.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Credits.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Deer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Detail.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Gifts.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)GlobalUsings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Letters.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Lodge.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Mixer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Native.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)NativeSettings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Powder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Profile.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Quality.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Scene.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Scroller.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ScrollingBanner.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Show.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Snowfield.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tree.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Valley.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tracker\ModPlayer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tracker\ModSong.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Models, music and pictures travel inside every head. Fonts go through each head's own font pipeline. -->
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Assets\*" Exclude="$(CardFonts);$(MSBuildThisFileDirectory)Assets\Rubik-Bold.ttf;$(MSBuildThisFileDirectory)Assets\Orbitron-*;$(MSBuildThisFileDirectory)Assets\ShortStack-*" LogicalName="Christmas.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

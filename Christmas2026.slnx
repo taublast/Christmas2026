@@ -8,6 +8,9 @@
   <Folder Name="/OpenTk/">
     <Project Path="OpenTk/ChristmasOpenTk.csproj" />
   </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="Shared/Christmas.Shared.shproj" />
+  </Folder>
   <Folder Name="/Wpf/">
     <Project Path="Wpf/ChristmasWpf.csproj" />
   </Folder>

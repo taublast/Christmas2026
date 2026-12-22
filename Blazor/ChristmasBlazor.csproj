@@ -1,13 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <DefineConstants>$(DefineConstants);CHRISTMAS_BLAZOR</DefineConstants>
     <Add3DEnableWorld>true</Add3DEnableWorld>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <InvariantGlobalization>true</InvariantGlobalization>
     <RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>
   </PropertyGroup>
-  <Import Project="../Shared/Christmas.props" />
+  <Import Project="../Shared/Christmas.Shared.projitems" Label="Shared" />
   <!-- Mono's WebAssembly AOT compiler asserts (sgen-alloc.c:409) on SkiaSharp 4.159 assemblies: keep them interpreted. -->
   <ItemGroup Condition="'$(RunAOTCompilation)' == 'true'">
     <_AOT_InternalForceInterpretAssemblies Include="HarfBuzzSharp.dll;SkiaSharp.Skottie.dll;SkiaSharp.dll" />

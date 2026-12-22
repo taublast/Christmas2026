@@ -18,6 +18,7 @@
         <Nullable>disable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <WindowsPackageType>None</WindowsPackageType>
+        <DefineConstants>$(DefineConstants);CHRISTMAS_NATIVE;CHRISTMAS_MAUI</DefineConstants>
 
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.2</SupportedOSPlatformVersion>
@@ -27,7 +28,7 @@
     </PropertyGroup>
 
 
-    <Import Project="../Shared/Christmas.props" />
+    <Import Project="../Shared/Christmas.Shared.projitems" Label="Shared" />
     <PropertyGroup Condition="$(TargetFramework.Contains('-android'))">
         <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
         <AndroidPackageFormats>apk</AndroidPackageFormats>
