@@ -17,11 +17,11 @@
         <section class="xmas-settings" aria-label="Graphics" @onkeydown="Key">
             <header><b>Graphics</b><button aria-label="Close settings" @onclick="Toggle">×</button></header>
             <div class="xmas-tools">
-                <label class="xmas-switch">Display FPS<input type="checkbox" checked="@Page.ShowFps" @onchange="e=>SetFps((bool)e.Value)"/></label>
                 @if(CanFull){
                     @* Plain handler: browsers accept full screen only straight from a tap. *@
                     <label class="xmas-switch">Full screen<input type="checkbox" checked="@Full" onchange="christmasFullScreen(this.checked)"/></label>
                 }
+                <label class="xmas-switch">Display FPS<input type="checkbox" checked="@Page.ShowFps" @onchange="e=>SetFps((bool)e.Value)"/></label>
                 <QualityDial Title="Quality" Text="@Names[level]" Value="level" Max="3" Changed="SelectLevel"/>
                 <div class="xmas-levels">
                     @for(int i=0;i<Names.Length;i++){
