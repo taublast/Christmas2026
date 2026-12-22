@@ -31,6 +31,8 @@ Open top-right gear during countdown or playback. Display FPS switch at top show
 
 ## Credits
 
+All assets (3D model, fonts and their license texts) live in [Shared/Assets](Shared/Assets) and show under Shared > Assets in Visual Studio. Shared project lists each of them by name in [Christmas.Shared.projitems](Shared/Christmas.Shared.projitems). Everything else on screen (tree, valley, cabins, gifts, snow, music) is made in code.
+
 Built with C#, .NET, DrawnUI Add3D and DrawnUI Audio. [ModPlayer and ModSong](Shared/Tracker) come from TrackerBlazor by Nick Kovalsky aka AppoMobi and contributors, under [MIT license](Shared/Tracker/LICENSE). See [asset notes](Blazor/README.md) and [font licenses](Shared/Assets).
 
 

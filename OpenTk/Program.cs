@@ -51,7 +51,9 @@ static class Program
             API=ContextAPI.OpenGL,
             Profile=ContextProfile.Core,
             APIVersion=new Version(3,3),
-            Icon=Icon()
+            // macOS needs forward-compatible core context and takes its icon from app bundle.
+            Flags=OperatingSystem.IsMacOS()?OpenTK.Windowing.Common.ContextFlags.ForwardCompatible:OpenTK.Windowing.Common.ContextFlags.Default,
+            Icon=OperatingSystem.IsMacOS()?null:Icon()
         };
         CardWindow shown=null;
         ChristmasPage.SetFullScreen=on=>{if(shown!=null)shown.WindowState=on?WindowState.Fullscreen:WindowState.Normal;};
