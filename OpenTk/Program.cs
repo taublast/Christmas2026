@@ -62,7 +62,6 @@ static class Program
         using var window=new CardWindow(settings,canvas,page);
         shown=window;
         canvas.Content=page;
-        Super.ScreenSync=false;
         window.Load+=async ()=>{
             SynchronizationContext.SetSynchronizationContext(new WindowContext());
             page.StartLoop();

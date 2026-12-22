@@ -62,18 +62,6 @@ Android targets arm64 Vulkan. Android Medium uses 25–90% adaptive resolution, 
 
 Open top-right gear during countdown or playback. Display FPS switch at top shows or hides frame rate counter. Use Graphics for quality and resolution, Effects for lighting, bloom, snow, MSAA and depth of field. SMAA switch appears on Windows, Linux and browser. LOD controls distance where simplified meshes replace full geometry. 100% keeps full geometry. Lower settings switch earlier. Each preset retains its own slider value for current session.
 
-## Screen sync
-
-DrawnUI has one app-wide switch for this, `Super.ScreenSync`. Default is `true`: each frame waits for screen refresh, right choice for 2D apps. With `false`, a canvas that draws every frame (`UpdateMode = UpdateModeType.Constant`) shows each frame as soon as it is drawn. A 3D frame that takes slightly longer than one refresh then shows at once, so frame rate goes down gradually under load and can go above screen refresh rate. Frames can tear.
-
-This card sets it in one place, [OpenTk/Program.cs](OpenTk/Program.cs), before window opens:
-
-```csharp
-Super.ScreenSync=false;
-```
-
-It acts on OpenTK head. Browsers, iOS, WPF and MAUI Windows always show frames in step with screen, so setting does nothing there and those heads leave it at default. On OpenTK, environment variable `CHRISTMAS_VSYNC=off` or `CHRISTMAS_VSYNC=adaptive` overrides window sync for test runs.
-
 ## Credits
 
 All assets (3D model, fonts and their license texts) live in [Shared/Assets](Shared/Assets) and show under Shared > Assets in Visual Studio. Shared project lists each of them by name in [Christmas.Shared.projitems](Shared/Christmas.Shared.projitems). Everything else on screen (tree, valley, cabins, gifts, snow, music) is made in code.
