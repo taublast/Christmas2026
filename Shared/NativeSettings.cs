@@ -281,15 +281,17 @@ public sealed partial class ChristmasPage
 
         Dial("Quality",0,3,1,()=>level,n=>{level=n;card.Tune(Current());Refresh();Save();},n=>names[n]);
 
-        Toggle("Adaptive",()=>Current().Adaptive?"On":Current().Base==100?"Off":"Fixed "+Current().Base+"%",()=>{
-            var q=Current();
-            if(q.Adaptive){Range(100,100);return;}
-            var range=ranges[level]??CardQuality.Preset(level);
-            if(!range.Adaptive)range=CardQuality.Preset(2);
-            Apply(q with {Minimum=range.Minimum,Base=range.Base,AutoBudget=range.AutoBudget});
-        });
-        Dial("Minimum",25,100,5,()=>Current().Minimum,n=>Range(n,Math.Max(n,Current().Base)));
-        Dial("Maximum",25,100,5,()=>Current().Base,n=>Range(Math.Min(n,Current().Minimum),n));
+        if(ResolutionSettings){
+            Toggle("Adaptive",()=>Current().Adaptive?"On":Current().Base==100?"Off":"Fixed "+Current().Base+"%",()=>{
+                var q=Current();
+                if(q.Adaptive){Range(100,100);return;}
+                var range=ranges[level]??CardQuality.Preset(level);
+                if(!range.Adaptive)range=CardQuality.Preset(2);
+                Apply(q with {Minimum=range.Minimum,Base=range.Base,AutoBudget=range.AutoBudget});
+            });
+            Dial("Minimum",25,100,5,()=>Current().Minimum,n=>Range(n,Math.Max(n,Current().Base)));
+            Dial("Maximum",25,100,5,()=>Current().Base,n=>Range(Math.Min(n,Current().Minimum),n));
+        }
         Dial("LOD",25,100,5,()=>Current().Lod,n=>Apply(Current() with {Lod=n}));
 
         Dial("MSAA",0,4,CardQuality.MsaaStep,()=>Current().Msaa,n=>Apply(Current() with {Msaa=n}),CardQuality.MsaaLabel);

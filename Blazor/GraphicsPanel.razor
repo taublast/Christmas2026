@@ -42,11 +42,13 @@
                             <span>Canvas</span><b>@Scene.CanvasSize</b>
                             <span>3D render</span><b>@Scene.Resolution</b>
                         </div>
-                        <label class="xmas-switch">Adaptive resolution<input type="checkbox" checked="@Q.Adaptive" @onchange="e=>SetAdaptive((bool)e.Value)"/></label>
-                        <div @onpointerdown="BeginRange" @onpointerup="EndRange" @onpointercancel="EndRange" @onkeydown="EndRange">
-                            <QualityDial Title="Maximum resolution" Text="@(Q.Base+"%")" Value="Q.Base" Min="25" Step="5" Changed="SetBase"/>
-                            <QualityDial Title="Minimum resolution" Text="@(Q.Minimum+"%")" Value="Q.Minimum" Min="25" Step="5" Changed="SetFloor"/>
-                        </div>
+                        @if(ChristmasPage.ResolutionSettings){
+                            <label class="xmas-switch">Adaptive resolution<input type="checkbox" checked="@Q.Adaptive" @onchange="e=>SetAdaptive((bool)e.Value)"/></label>
+                            <div @onpointerdown="BeginRange" @onpointerup="EndRange" @onpointercancel="EndRange" @onkeydown="EndRange">
+                                <QualityDial Title="Maximum resolution" Text="@(Q.Base+"%")" Value="Q.Base" Min="25" Step="5" Changed="SetBase"/>
+                                <QualityDial Title="Minimum resolution" Text="@(Q.Minimum+"%")" Value="Q.Minimum" Min="25" Step="5" Changed="SetFloor"/>
+                            </div>
+                        }
                         <QualityDial Title="LOD" Text="@(Q.Lod+"%")" Value="Q.Lod" Min="25" Step="5" Changed="i=>Apply(Q with {Lod=i})"/>
                         <QualityDial Title="MSAA" Text="@CardQuality.MsaaLabel(Q.Msaa)" Value="Q.Msaa" Max="4" Step="@CardQuality.MsaaStep" Changed="i=>Apply(Q with {Msaa=i})"/>
                         <QualityDial Title="SMAA" Text="@(Q.Smaa?"On":"Off")" Value="@(Q.Smaa?1:0)" Max="1" Changed="i=>Apply(Q with {Smaa=i>0})"/>

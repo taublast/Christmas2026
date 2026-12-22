@@ -3,8 +3,8 @@
     <DrawnUiVersion>1.11.0.10</DrawnUiVersion>
     <RestoreAdditionalProjectSources Condition="Exists('C:/Nugets')">$(RestoreAdditionalProjectSources);C:/Nugets</RestoreAdditionalProjectSources>
     <Add3dPackageVersion>11.0.1-pre1</Add3dPackageVersion>
-    <!-- OpenTK 3D package: build with Linux and macOS natives. -->
-    <Add3dOpenTkVersion>11.0.1-pre2</Add3dOpenTkVersion>
+    <!-- OpenTK 3D package: own pin, moves first to builds with Linux and macOS natives. -->
+    <Add3dOpenTkVersion>11.0.1-pre1</Add3dOpenTkVersion>
     <AudioPackageVersion>11.0.1-pre1</AudioPackageVersion>
     <!-- Fonts every head ships through its own font pipeline. -->
     <CardAssets>$(MSBuildThisFileDirectory)Shared\Assets\</CardAssets>

@@ -41,8 +41,11 @@ public sealed partial class ChristmasPage : DrawnGame
 
     }
 
-    // Counter starts visible while FPS work goes on. Set false for production.
-    public const bool ShowFpsDefault=true;
+    // Production: counter starts hidden; Display FPS in settings shows it.
+    public const bool ShowFpsDefault=false;
+
+    // Production: settings leave out Adaptive, Minimum and Maximum resolution. True brings them back for tuning.
+    public static readonly bool ResolutionSettings=false;
 
     public bool ShowFps {get=>fps.IsVisible;set=>fps.IsVisible=value;}
 
