@@ -36,6 +36,8 @@ internal sealed record CardQuality(int Base,int Minimum,int Shadows,int Probe,
         0=>new(75,40,256,0,Lod:25),
         1=>new(90,45,256,32,Lod:50),
         3=>new(100,100,1024,128,Msaa:4,Lod:100),
+        // High on Mac desktop apps (not Mac browsers): MSAA x2 and full detail.
+        2 when OperatingSystem.IsMacCatalyst()||OperatingSystem.IsMacOS()=>new(100,65,512,64,Msaa:2,Smaa:true,Lod:100),
         // High: SMAA on for desktops, where OpenGL heads offer it.
         _=>new(100,65,512,64,Msaa:HighMsaa,Smaa:!IsMobile,Lod:45)
     };
