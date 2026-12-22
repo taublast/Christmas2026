@@ -38,19 +38,31 @@ internal sealed record CardQuality(int Base,int Minimum,int Shadows,int Probe,
 
 #endif
 
+#if CHRISTMAS_NATIVE
+
+    public static bool IsMac=>OperatingSystem.IsMacCatalyst()||OperatingSystem.IsMacOS();
+
+#else
+
+    public static bool IsMac {get;}=System.Runtime.InteropServices.JavaScript.JSHost.GlobalThis
+        .GetPropertyAsBoolean("christmasMac");
+
+#endif
+
     public static int DefaultLevel=>IsMobile?1:2;
 
     public static CardQuality Preset(int level)=>level switch {
         0 when IsMobile=>new(75,25,256,0,Lod:25,LightCount:1),
+        // Phone and tablet browsers: more detail and SMAA.
+        1 when IsMobile&&IsBrowser=>new(90,25,256,32,Smaa:true,Lod:75,LightCount:2),
         1 when IsMobile=>new(90,25,256,32,Lod:50,LightCount:2),
         0=>new(75,40,256,0,Lod:25),
         1=>new(90,45,256,32,Lod:50),
         3=>new(100,100,1024,128,Msaa:4,Lod:100),
-        // High on Mac desktop apps (not Mac browsers): MSAA x2 and full detail.
-        2 when OperatingSystem.IsMacCatalyst()||OperatingSystem.IsMacOS()=>new(100,65,512,64,Msaa:2,Smaa:true,Lod:100),
-        // High: SMAA on for desktops, where OpenGL heads offer it.
-        // Desktop browsers keep more detail on High.
-        2 when IsBrowser&&!IsMobile=>new(100,65,256,64,Msaa:HighMsaa,Smaa:true,Lod:75),
+        // High on Mac desktops, app or browser: MSAA x2 and full detail.
+        2 when IsMac&&!IsMobile=>new(100,65,512,64,Msaa:2,Smaa:true,Lod:100),
+        2 when IsMobile&&IsBrowser=>new(100,65,256,64,Msaa:HighMsaa,Smaa:true,Lod:75),
+        // High: SMAA on for desktops, app or browser.
         _=>new(100,65,512,64,Msaa:HighMsaa,Smaa:!IsMobile,Lod:45)
     };
 }

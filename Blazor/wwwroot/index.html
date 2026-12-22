@@ -106,6 +106,8 @@
         // Match Cars at startup. Resizing desktop window must not switch presets.
         globalThis.christmasMobile = /Android/i.test(navigator.userAgent) ||
             (matchMedia("(pointer: coarse)").matches && devicePixelRatio >= 2);
+        // Mac desktop gets the Mac app's High preset. iPad also says Mac: it is caught as mobile above.
+        globalThis.christmasMac = /Mac/i.test(navigator.platform) && !christmasMobile;
 
         // Cancel native selection and menus without swallowing taps or orbit gestures.
         window.addEventListener("pointerdown", () => {
