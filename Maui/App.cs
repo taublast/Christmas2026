@@ -129,7 +129,25 @@ public sealed class App : Microsoft.Maui.Controls.Application
         var ready=page.PrepareNative();
         canvas.Loaded+=async (_,_)=>{
             page.StartLoop();
+
+#if MACCATALYST
+
+            // Mac: full screen may start only once window is active. Asked earlier, during launch,
+            // its transition ends inside app activation and UIKit aborts the app.
+            EventHandler active=null;
+            active=(_,_)=>{
+                window.Activated-=active;
+                page.RestoreWindow();
+            };
+            if(window.IsActivated)page.RestoreWindow();
+            else window.Activated+=active;
+
+#else
+
             page.RestoreWindow();
+
+#endif
+
             try {
                 await ready;
 
