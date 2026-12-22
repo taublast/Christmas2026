@@ -119,14 +119,17 @@ sealed partial class Card
         double elapsed=now-lastPaint;
         lastPaint=now;
         if(measuredWidth!=width||measuredHeight!=height){
+            bool first=measuredWidth==0;
             measuredWidth=width;
             measuredHeight=height;
             float pixels=(float)width*height;
             ceiling=Quality.Base/100f;
             floor=Quality.Adaptive?Quality.Minimum/100f:ceiling;
             // Pixel budget chooses initial scale only. Both preset bounds remain reachable.
-            steadyScale=Quality.Adaptive&&Quality.AutoBudget?
-                Math.Clamp(MathF.Sqrt((CardQuality.IsMobile?460000:1000000)/pixels),floor,ceiling):ceiling;
+            // Later resizes (full screen, window drag) keep current scale: frame rate lowers it if needed.
+            steadyScale=!Quality.Adaptive||!Quality.AutoBudget?ceiling:
+                !first&&!CardQuality.IsMobile?Math.Clamp(steadyScale,floor,ceiling):
+                Math.Clamp(MathF.Sqrt((CardQuality.IsMobile?460000:1000000)/pixels),floor,ceiling);
             Add3dSettings.RenderScale=ShotScale();
             settleFrames=CardQuality.IsMobile?8:30;
             framesInWindow=goodWindows=slowWindows=0;
