@@ -223,6 +223,8 @@ public sealed partial class ChristmasPage
             var value=Label("",223,y+11,65,true);
             var dial=new SkiaSlider{
                 AccessibilityLabel=title,
+                // Slider default is ImageDoubleBuffered: its background bake can land after list cache is recorded.
+                UseCache=SkiaCacheType.Image,
                 Min=min,
                 Max=max,
                 Step=step,
