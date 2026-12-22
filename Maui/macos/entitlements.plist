@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- CoreCLR compiles and runs code at run time, so the hardened runtime needs these three.
+         Without them a Developer ID signed build launches and then dies in the JIT. -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+    <!-- Audio OUTPUT needs no entitlement. Only recording would, and the card never records,
+         so com.apple.security.device.audio-input is deliberately absent. -->
+</dict>
+</plist>
