@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $built = Join-Path $root 'out/win'
 [xml]$project = Get-Content (Join-Path $root 'Maui/ChristmasMaui.csproj')
-$version = ($project.Project.PropertyGroup | ForEach-Object { $_.ApplicationDisplayVersion } | Where-Object { $_ })[0]
+$version = @($project.Project.PropertyGroup | ForEach-Object { $_.ApplicationDisplayVersion } | Where-Object { $_ })[0]
 $short = $version -replace '\.', ''
 
 Remove-Item -Recurse -Force $built -ErrorAction SilentlyContinue
