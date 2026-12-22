@@ -3,6 +3,9 @@
 Real-time 3D Christmas card in C#. One shared implementation runs on 6 heads: Blazor WebAssembly, WPF, OpenTK,
 and .NET MAUI for Windows, Android and iOS.
 
+Everything on screen, the 3D world included, is drawn into one SkiaSharp canvas: no native controls, no web
+view, no game engine. The same C# draws the same pixels on every head.
+
 ## Layout
 
 - `Shared/`: the whole card, compiled into every head through `Shared/Christmas.props`.
