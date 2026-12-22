@@ -24,8 +24,23 @@ Package versions are pinned in `Directory.Build.props`.
 
 ## Skills for agents
 
-Public DrawnUI skills: https://github.com/DrawnUi/DrawnUi.Skills. Load `drawnui`, `drawnui-fluent` and
-`drawnui-3d` before changing this card; `drawnui-blazor` and `drawnui-web-tweaks` for the web head.
+DrawnUI publishes skills that teach your agent the engine, the 3D add-on and game patterns:
+https://github.com/DrawnUi/DrawnUi.Skills
+
+```
+npx skills add DrawnUi/DrawnUi.Skills
+```
+
+Load before changing this card:
+
+- `drawnui`: controls, layouts, caching, gestures, accessibility
+- `drawnui-fluent`: C# composition style used in `Shared/`
+- `drawnui-3d`: Add3D, `World3DGl`, materials, lights, particles, effects
+- `drawnui-game`: frame loop, input and timing patterns
+- `drawnui-blazor` and `drawnui-web-tweaks`: the web head
+
+DrawnUI MCP server for docs and API lookup: https://mcp.drawnui.org/
+Docs and demos: https://drawnui.net
 
 ## Build
 
