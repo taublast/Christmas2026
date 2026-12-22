@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Christmas 2026 – Interactive 3D Countdown | DrawnUI</title>
+    <meta name="description" content="Explore Christmas 2026 in real-time 3D. Pan around snowy forest and tap candles to remix 6-channel tracker music. Built with C#, .NET 11 and DrawnUI.">
+    <link rel="canonical" href="https://xmas2026.drawnui.net/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://xmas2026.drawnui.net/" />
+    <meta property="og:title" content="Christmas 2026 – Interactive 3D Countdown | DrawnUI" />
+    <meta property="og:description" content="Explore Christmas 2026 in real-time 3D. Pan around snowy forest and tap candles to remix 6-channel tracker music. Built with C#, .NET 11 and DrawnUI." />
+    <meta property="og:image" content="https://xmas2026.drawnui.net/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Christmas 2026 with .NET tree icon, reindeer and ornaments. Built for .NET MAUI, WPF, OpenTK and Blazor WebAssembly." />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Christmas 2026 – Interactive 3D Countdown | DrawnUI" />
+    <meta name="twitter:description" content="Explore Christmas 2026 in real-time 3D. Pan around snowy forest and tap candles to remix 6-channel tracker music. Built with C#, .NET 11 and DrawnUI." />
+    <meta name="twitter:image" content="https://xmas2026.drawnui.net/og.jpg" />
+    <meta name="twitter:image:alt" content="Christmas 2026 with .NET tree icon, reindeer and ornaments. Built for .NET MAUI, WPF, OpenTK and Blazor WebAssembly." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Christmas 2026","url":"https://xmas2026.drawnui.net/","image":"https://xmas2026.drawnui.net/og.jpg","inLanguage":"en","applicationCategory":"EntertainmentApplication","operatingSystem":"Any (WebGL2 browser)","description":"Explore Christmas 2026 in real-time 3D. Pan around snowy forest and tap candles to remix 6-channel tracker music. Built with C#, .NET 11 and DrawnUI.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <base href="/" />
+    <link rel="preload" id="webassembly" />
+    <link rel="icon" href="favicon.ico?v=f0b2c36098" />
+    <meta name="theme-color" content="#0E1018" />
+    <link rel="stylesheet" href="graphics#[.{fingerprint}].css" />
+    <style>
+        /* The canvas fills the window: every wrapper down to the canvas gets the full height. */
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #0E1018; }
+        #app, .drawn-host { height: 100%; display: flex; flex-direction: column; }
+        .drawn-host > * { flex: 1 1 auto; min-height: 0; }
+        .loader { position:fixed; inset:0; z-index:10; display:grid; place-content:center; justify-items:center;
+            background:radial-gradient(ellipse at 50% 45%,#243855,#0d152d 58%,#070c1b); color:#fff5df;
+            font:500 14px system-ui,sans-serif; transition:opacity .28s ease; }
+        .loader.done { opacity:0; pointer-events:none }
+        .loader-mark { width:86px; height:86px; color:#ffda91; filter:drop-shadow(0 0 17px #ffbb4370) }
+        .loader-title { font:italic 600 clamp(34px,8vw,52px) Georgia,serif; margin:10px 0 32px; letter-spacing:-1px }
+        .loader-status { width:min(78vw,320px); display:flex; justify-content:space-between; gap:10px; align-items:center }
+        .loader-count { font-variant-numeric:tabular-nums; color:#ffdb94 }
+        .loader-bar { width:min(78vw,320px); height:4px; border-radius:4px; overflow:hidden; background:#ffffff25; margin-top:13px }
+        .loader-fill { height:100%; width:var(--blazor-load-percentage,0%); background:linear-gradient(90deg,#d68a42,#ffe1a0) }
+        .loader[data-step=download] .loader-count::after { content:var(--blazor-load-percentage-text,"") }
+        .loader.busy .loader-fill {width:38%;animation:sweep 1.25s infinite ease-in-out alternate}
+        .loader button {margin-top:16px;padding:9px 24px;background:#ffe1a0;border:0;border-radius:16px;cursor:pointer;color:#111b32}
+        @keyframes sweep { to { transform:translateX(164%) } }
+        @media(prefers-reduced-motion:reduce){ .loader.busy .loader-fill {animation:none;width:100%;opacity:.45} .loader{transition:none} }
+        /* Safari may target host overlays or loading text during long presses. */
+        html, body, #app, #app *, .loader, .loader * {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #app .xmas-settings, #app .xmas-settings *, .loader .loader-title, .loader .loader-status * {
+            user-select:text; -webkit-user-select:text; -webkit-touch-callout:default;
+        }
+        /* DrawnUI mirrors canvas taps to DOM focus asynchronously. */
+        body[data-pointer-focus] #app .xaml-a11y-interactive:focus { outline:none; }
+        canvas { display: block; touch-action: none; }
+        .seo { display:block; padding:24px; color:#fff5df; background:#070c1b; font:15px/1.5 system-ui,sans-serif }
+        .seo a { color:#ffda91 }
+    </style>
+    <script type="importmap"></script>
+</head>
+
+<body>
+    <div id="app"></div>
+    <footer class="seo">
+        <h1>Christmas 2026: real-time 3D countdown</h1>
+        <p>Snowy valley at night, decorated tree, reindeer and log cabins, all rendered live in your browser. Countdown runs to December 25 on your device clock. Tap to start a 6-channel tracker arrangement of Jingle Bells, then tap candles to mute or bring back each channel.</p>
+        <p>Made with C# and .NET on Blazor WebAssembly and WebGL2, using DrawnUI with its Add3D and Audio add-ons. Same card runs on Windows, Android, iOS and Mac.</p>
+        <p><a href="https://drawnui.net">DrawnUI for .NET</a></p>
+    </footer>
+    <div class="loader" data-step="download">
+        <svg class="loader-mark" viewBox="0 0 100 100" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                <path id="ray" d="M50 50V5 M40 14l10 10 10-10 M36 24l14 14 14-14"/>
+                <use href="#ray" transform="rotate(60 50 50)"/><use href="#ray" transform="rotate(120 50 50)"/>
+                <use href="#ray" transform="rotate(180 50 50)"/><use href="#ray" transform="rotate(240 50 50)"/>
+                <use href="#ray" transform="rotate(300 50 50)"/>
+            </g>
+        </svg>
+        <div class="loader-title">Christmas 2026</div>
+        <div class="loader-status"><span role="status" class="loader-text">Downloading .NET</span><span class="loader-count"></span></div>
+        <div class="loader-bar" role="progressbar" aria-label="Downloading .NET"><div class="loader-fill"></div></div>
+        <button hidden onclick="location.reload()">Retry</button>
+    </div>
+    <script>
+        // Match Cars at startup. Resizing desktop window must not switch presets.
+        globalThis.christmasMobile = /Android/i.test(navigator.userAgent) ||
+            (matchMedia("(pointer: coarse)").matches && devicePixelRatio >= 2);
+
+        // Cancel native selection and menus without swallowing taps or orbit gestures.
+        window.addEventListener("pointerdown", () => {
+            document.body.dataset.pointerFocus = "true";
+        }, true);
+        window.addEventListener("keydown", event => {
+            if (["Tab","ArrowDown","ArrowUp","ArrowLeft","ArrowRight","Home","End","Enter"," "].includes(event.key))
+                delete document.body.dataset.pointerFocus;
+        }, true);
+
+        const suppressNativeAction = event => {
+            if(!event.target.closest?.(".xmas-settings,.loader"))event.preventDefault();
+        };
+        for (const type of ["selectstart", "contextmenu"])
+            document.body.addEventListener(type, suppressNativeAction, { capture: true });
+
+        (() => {
+            const loader=document.querySelector(".loader"), label=loader.querySelector(".loader-text"),
+                count=loader.querySelector(".loader-count"), bar=loader.querySelector(".loader-bar"), fill=bar.firstElementChild;
+            const names={runtime:"Starting .NET",scene:"Preparing scene",shaders:"Compiling shaders",
+                frame:"Rendering first frames",failed:"Couldn’t start Christmas 2026"};
+            const download=new MutationObserver(()=>{
+                const n=parseFloat(document.documentElement.style.getPropertyValue("--blazor-load-percentage"));
+                if(Number.isFinite(n))bar.setAttribute("aria-valuenow",n);
+                if(n>=100)window.cardLoader("runtime");
+            });
+            download.observe(document.documentElement,{attributes:true,attributeFilter:["style"]});
+            window.cardLoader=(step,ready=0,total=0)=>{
+                if(loader.classList.contains("done")||loader.dataset.step==="failed")return;
+                download.disconnect();
+                loader.dataset.step=step;
+                label.textContent=names[step];
+                bar.setAttribute("aria-label",names[step]);
+                count.textContent=total?ready+" / "+total:"";
+                loader.classList.toggle("busy",!total);
+                if(total){
+                    bar.setAttribute("aria-valuemax",total);
+                    bar.setAttribute("aria-valuenow",ready);
+                    fill.style.width=100*ready/total+"%";
+                }else{
+                    bar.removeAttribute("aria-valuenow");
+                    fill.style.removeProperty("width");
+                }
+                if(step==="failed"){bar.hidden=true;loader.querySelector("button").hidden=false}
+            };
+            window.shaderProgress=(ready,total,complete)=>{
+                if(loader.dataset.step==="shaders" && count.textContent===ready+" / "+total && !complete)return;
+                window.cardLoader("shaders",ready,total);
+                if(complete)requestAnimationFrame(()=>window.cardLoader("frame"));
+            };
+            window.add3dLoaderDone=()=>{
+                if(loader.dataset.step==="failed")return;
+                loader.classList.add("done");
+                setTimeout(()=>loader.remove(),300);
+            };
+        })();
+    </script>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+
+</html>
+

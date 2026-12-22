@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="pine" x1="0%" y1="0%" x2="30%" y2="100%">
+      <stop stop-color="#A3FF99"/>
+      <stop offset=".5" stop-color="#27E78E"/>
+      <stop offset="1" stop-color="#008B54"/>
+    </linearGradient>
+  </defs>
+  <g transform='translate(64 64) scale(1.15) translate(-64 -64)'>
+  <path fill="#FFE19D" d="M64 17l4 10 11 1-9 7 3 11-9-6-9 6 3-11-9-7 11-1Z"/>
+  <path fill="url(#pine)" d="M64 44L39 68H49L28 90H40L23 105H105L88 90H100L79 68H89Z"/>
+  <g transform="translate(-4 -10)" fill="#FFFFFF" stroke="#054A46" stroke-width="1" stroke-linejoin="round">
+    <circle cx="36" cy="104" r="2.7"/>
+    <path d="M42 106V87H47L55 99V87H59V106H54.5L46 94V106Z"/>
+    <path d="M64 87H77V91H68.5V94.5H76V98.5H68.5V102H77V106H64Z"/>
+    <path d="M79 87H95V91H89.3V106H84.7V91H79Z"/>
+  </g>
+  </g>
+</svg>

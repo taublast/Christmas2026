@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /_framework/
+Disallow: /_content/
+Allow: /favicon.ico
+
+Sitemap: https://xmas2026.drawnui.net/sitemap.xml

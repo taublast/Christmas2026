@@ -1,0 +1,11 @@
+<div class="drawn-host">
+    <Canvas @ref="_canvas"
+            Content="_content"
+            BackgroundColor="_background"
+            UpdateMode="@UpdateModeType.Constant"
+            RenderingMode="RenderingModeType.Accelerated"
+            Gestures="GesturesMode.Lock"
+            HorizontalOptions="LayoutOptions.Fill"
+            VerticalOptions="LayoutOptions.Fill" />
+</div>
+<GraphicsPanel Page="_content" />

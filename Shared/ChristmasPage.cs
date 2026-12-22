@@ -1,0 +1,163 @@
+using DrawnUi.Gaming;
+namespace Christmas;
+
+public sealed partial class ChristmasPage : DrawnGame
+{
+    static readonly Color InstrumentGold=Color.FromRgb(255,232,178);
+    readonly Card card = new();
+    internal Card Scene => card;
+    public System.Threading.Tasks.Task<WorldShaderWarmup> PrepareShaders(IProgress<WorldShaderWarmup> progress)
+        =>card.WarmUpAsync(progress);
+    public ChristmasPage()
+    {
+        HorizontalOptions=VerticalOptions=LayoutOptions.Fill;
+        Children.Add(card);
+        card.AddScroller(this);
+        var touch=new Touch(card){
+            HorizontalOptions=LayoutOptions.Fill,VerticalOptions=LayoutOptions.Fill,
+            AccessibilityRole=DrawnUi.Models.Aria.RolePresentation
+        };
+        Children.Add(touch);
+        card.CreditsChanged+=(visible,open)=>{
+            touch.AccessibilityRole=card.IsPlaying?DrawnUi.Models.Aria.RoleButton:DrawnUi.Models.Aria.RolePresentation;
+            touch.AccessibilityLabel=card.IsPlaying?"Pause":null;
+            touch.AccessibilityCanInteract=card.IsPlaying;
+        };
+        AddClock();
+        AddCredits();
+        Children.Add(fps);
+#if CHRISTMAS_NATIVE
+        AddSettings();
+        card.SkipRendering=true;
+        Children.Add(loader);
+#endif
+    }
+    readonly FpsLabel fps=new(){
+            MarkdownEnabled=false,MaxLines=1,
+            FontSize=12, FontFamily="FontTextTitle",
+            TextColor=InstrumentGold,
+            BackgroundColor=Color.FromRgb(8,13,29).WithAlpha(.62f),
+            Padding=new Thickness(7,3), Margin=new Thickness(0,0,10,7),
+            HorizontalOptions=LayoutOptions.End, VerticalOptions=LayoutOptions.End,
+            AccessibilityTextSelectable=true
+    };
+    sealed class FpsLabel : CardLabel
+    {
+        long nextReading;
+        protected override void Draw(DrawingContext context)
+        {
+            if(Superview!=null&&SelectionLength==0&&Environment.TickCount64>=nextReading){
+                nextReading=Environment.TickCount64+250;
+                Span<char> buffer=stackalloc char[32];
+                "FPS ".AsSpan().CopyTo(buffer);
+                if(Superview.FPS.TryFormat(buffer[4..],out int count,"00.0")&&!buffer[..(count+4)].SequenceEqual(Text.AsSpan()))
+                    Text=new string(buffer[..(count+4)]);
+            }
+            base.Draw(context);
+        }
+    }
+    sealed class Touch(Card card) : SkiaShape
+    {
+        float start,initial;
+        bool pinching;
+        bool primary;
+        public override void OnAccessibilityActivated()
+        {
+            if(card.IsPlaying)card.ToggleShow();
+        }
+        public override ISkiaGestureListener ProcessGestures(SkiaGesturesParameters args,GestureEventProcessingInfo info)
+        {
+            if(args.Type==TouchActionResult.Wheel&&args.Event.Wheel is { IsHorizontal:false } wheel){
+                double notch=Superview?.WheelDeltaPerNotch??0;
+                card.ZoomBy(Math.Exp(.095*(notch>0?wheel.Delta/notch:Math.Sign(wheel.Delta))));
+                return this;
+            }
+            switch(args.Type)
+            {
+                case TouchActionResult.Down:
+                    // Pointer moves can report no button even during primary drag.
+                    primary=IsPrimaryPointer(args);
+                    pinching=args.Event.NumberOfTouches>1;
+                    start=args.Event.Location.X;
+                    initial=card.Turn;
+                    break;
+                case TouchActionResult.Panning when primary:
+                    if(args.Event.Manipulation is {} pinch){
+                        pinching=true;
+                        card.ZoomBy(1+pinch.Scale);
+                    }
+                    else if(!pinching&&args.Event.NumberOfTouches<=1)
+                        card.Turn=initial+(args.Event.Location.X-start)*4/Math.Max(1,DrawingRect.Width);
+                    break;
+                case TouchActionResult.Tapped when primary&&!pinching&&IsPrimaryPointer(args):
+                    card.Tap(args.Event.Location.X/DrawingRect.Width,args.Event.Location.Y/DrawingRect.Height);
+                    break;
+            }
+            return this;
+        }
+    }
+    public override void GameLoop(float seconds)
+    {
+        if(IsPaused)return;
+        float dt=Math.Clamp(seconds,0,.08f);
+        card.Tick(dt);
+        UpdateClock(dt);
+    }
+}
+
+sealed partial class Card : SkiaWorld3D
+{
+    float clock,burst=20,aspect,orbit;
+    public float Turn {get;set;}
+    float cameraZoom=1,zoomTarget=1;
+    internal void ZoomBy(double factor)
+    {
+        if(!ShowClock||playing&&lastRow<192||!double.IsFinite(factor))return;
+        zoomTarget=(float)Math.Clamp(zoomTarget*Math.Max(.1,factor),.75,1.6);
+    }
+    public Card()
+    {
+        HorizontalOptions=VerticalOptions=LayoutOptions.Fill;
+        Msaa=true;
+        InitProfile();
+        PrepareScore();
+        Build=CreateScene;
+        Frame=Animate;
+    }
+    public void Tick(float dt)
+    {
+        orbit+=(Turn-orbit)*(1-MathF.Exp(-13*dt));
+        cameraZoom+=(zoomTarget-cameraZoom)*(1-MathF.Exp(-15*dt));
+        Music(dt);clock+=dt;burst+=dt;Update();
+    }
+
+#if ANDROID && DEBUG
+    long nextReport;
+    int measuredFrames;
+#endif
+    internal int RenderedFrames {get; private set;}
+    protected override void Paint(DrawingContext ctx)
+    {
+        var r=ctx.Destination;
+        if(r.Height<=0||r.Width<=0)return;
+        aspect=r.Width/r.Height;
+        if(!profile)FitDisplay((int)r.Width,(int)r.Height);
+        double t=profile?Now():0;
+        base.Paint(ctx);
+        if(RenderedFrames<2&&World!=null&&World.Stats.Batches>0)RenderedFrames++;
+#if ANDROID && DEBUG
+        measuredFrames++;
+        long now=Environment.TickCount64;
+        if(now>=nextReport&&World!=null){
+            if(nextReport!=0)Android.Util.Log.Info("ChristmasPerf",
+                $"row={lastRow} playing={playing} lod={Quality.Lod} scale={Add3dSettings.RenderScale:F2} size={Resolution} batches={World.Stats.Batches} probe={World.Stats.ProbeBatches} triangles={World.Stats.Triangles} fps={measuredFrames*1000d/(now-nextReport+2000):F1} mute={Array.IndexOf(muted,true)}");
+            measuredFrames=0;nextReport=now+2000;
+        }
+#endif
+        if(profile)EndProfile(t);
+
+    }
+    private partial void CreateScene(World3DGl w);
+    private partial void Animate(SkiaWorld3D scene,float elapsed);
+
+}

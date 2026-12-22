@@ -1,0 +1,69 @@
+using DrawnUi.OpenTk;
+using OpenTK.Windowing.Common;
+using OpenTK.Windowing.Common.Input;
+using OpenTK.Windowing.Desktop;
+
+namespace Christmas;
+static class Program
+{
+    sealed class WindowContext : SynchronizationContext
+    {
+        public override void Post(SendOrPostCallback callback,object state)
+            =>MainThread.BeginInvokeOnMainThread(()=>callback(state));
+    }
+
+    static WindowIcon Icon()
+    {
+        using var bitmap=SKBitmap.Decode(typeof(Program).Assembly.GetManifestResourceStream("Christmas.ico"));
+        if(bitmap==null)return null;
+        using var rgba=bitmap.Copy(SKColorType.Rgba8888);
+        return new WindowIcon(new Image(rgba.Width,rgba.Height,rgba.Bytes));
+    }
+
+    sealed class CardWindow(NativeWindowSettings settings,Canvas canvas,ChristmasPage page)
+        : DrawnUiWindow(new GameWindowSettings(),settings,canvas)
+    {
+        protected override void OnUnload()
+        {
+            // Dispose world on GL thread before DrawnUiWindow releases its context.
+            page.StopLoop();
+            page.Scene.World?.Dispose();
+            canvas.Dispose();
+            base.OnUnload();
+        }
+    }
+
+    [STAThread]
+    static void Main()
+    {
+        Super.UseDrawnUi().ConfigureFonts(f=>f.AddFont("fonts/OpenSans-Regular.ttf","FontText")
+            .AddFont("fonts/OpenSans-Semibold.ttf","FontTextTitle")
+            .AddFont("fonts/Solstice.ttf","ChristmasDigits")
+            .AddFont("fonts/greatvibes-GreatVibes-Regular.ttf","ChristmasScript")).Build();
+        var canvas=new Canvas{RenderingMode=RenderingModeType.Accelerated,UpdateMode=UpdateModeType.Constant,
+            Gestures=GesturesMode.Enabled};
+        var settings=new NativeWindowSettings{Title="Christmas 2026",ClientSize=new(1280,800),
+            API=ContextAPI.OpenGL,Profile=ContextProfile.Core,APIVersion=new Version(3,3),Icon=Icon()};
+        var page=new ChristmasPage();
+        using var window=new CardWindow(settings,canvas,page);
+        canvas.Content=page;
+        window.Load+=async ()=>{
+            SynchronizationContext.SetSynchronizationContext(new WindowContext());
+            page.StartLoop();
+            try{
+                await page.PrepareNative();
+                if(Environment.GetEnvironmentVariable("CHRISTMAS_SMOKE") is string path){
+                    await page.CheckPlayback(path);
+                    window.Close();
+                }
+            }catch(Exception e){
+                if(Environment.GetEnvironmentVariable("CHRISTMAS_SMOKE") is string path){
+                    File.WriteAllText(path,e.ToString());
+                    window.Close();
+                }
+                System.Diagnostics.Trace.WriteLine(e);
+            }
+        };
+        window.Run();
+    }
+}

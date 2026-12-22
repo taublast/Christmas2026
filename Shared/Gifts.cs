@@ -1,0 +1,69 @@
+using static System.MathF;
+namespace Christmas;
+
+sealed partial class Card
+{
+    static readonly Mesh3D[] Wrapping=Enumerable.Range(0,4).Select(_=>Mesh3D.Cuboid(1,1,1)).ToArray();
+    static readonly Mesh3D Ribbon=Mesh3D.Cuboid(1,1,1);
+
+    // One map per instanced group, generated only at scene creation.
+    static Texture3D GiftTexture(int style)
+    {
+        const int n=256;
+        using var bitmap=new SKBitmap(n,n);
+        using var c=new SKCanvas(bitmap);
+        using var ink=new SKPaint {IsAntialias=true,StrokeCap=SKStrokeCap.Round};
+        SKColor gold=new(255,214,135);
+        if(style<0){
+            // Both bands share UV orientation. Highlight runs along warp threads.
+            using var satin=SKShader.CreateLinearGradient(new SKPoint(0,0),new SKPoint(n,0),
+                [new SKColor(144,61,16),gold,new SKColor(189,96,22),new SKColor(255,225,153),new SKColor(221,133,34),gold,new SKColor(130,51,12)],
+                [0,.08f,.17f,.42f,.78f,.92f,1],SKShaderTileMode.Clamp);
+            ink.Shader=satin;c.DrawPaint(ink);ink.Shader=null;
+            ink.Color=new(255,247,197);ink.StrokeWidth=7;
+            foreach(int x in new[]{15,241})c.DrawLine(x,0,x,n,ink);
+            ink.Color=new(101,43,12,53);ink.StrokeWidth=1;
+            for(int j=0;j<n+10;j+=3)c.DrawLine(0,j,n,j-10,ink);
+        }else{
+            c.Clear(style switch {0=>new SKColor(94,38,140),1=>new SKColor(192,17,44),
+                2=>new SKColor(12,99,85),_=>new SKColor(130,12,38)});
+            if(style==3){
+                for(int i=-n;i<=n;i+=64){
+                    ink.Color=new(31,23,55,135);ink.StrokeWidth=25;
+                    c.DrawLine(i,0,i+n,n,ink);c.DrawLine(i,n,i+n,0,ink);
+                    ink.Color=gold;ink.StrokeWidth=3;
+                    c.DrawLine(i+24,0,i+n+24,n,ink);c.DrawLine(i+24,n,i+n+24,0,ink);
+                }
+            }else{
+                for(int row=0;row<5;row++)for(int col=0;col<5;col++){
+                    c.Save();
+                    c.Translate(col*64+16+32*(row%2),row*64+24);
+                    ink.Color=style==1?new SKColor(255,239,204):gold;
+                    ink.StrokeWidth=4;
+                    if(style==1){
+                        for(int j=0;j<6;j++){
+                            c.DrawLine(0,0,0,20,ink);
+                            c.DrawLine(-6,15,0,10,ink);c.DrawLine(6,15,0,10,ink);
+                            c.RotateDegrees(60);
+                        }
+                    }else if(style==2){
+                        for(int j=0;j<3;j++){
+                            float y=10*j-17;
+                            c.DrawLine(-7-j*3,y+10,0,y,ink);c.DrawLine(7+j*3,y+10,0,y,ink);
+                        }
+                        c.DrawLine(0,13,0,19,ink);
+                    }else{
+                        for(int j=0;j<4;j++){
+                            c.DrawLine(-6,0,0,21,ink);c.DrawLine(6,0,0,21,ink);
+                            c.RotateDegrees(90);
+                        }
+                    }
+                    c.DrawCircle(31,4,4,ink);
+                    c.Restore();
+                }
+            }
+        }
+        using var image=SKImage.FromBitmap(bitmap);
+        return Texture3D.FromImage(image);
+    }
+}

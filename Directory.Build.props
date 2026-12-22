@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <DrawnUiVersion>1.11.0.10-pre4</DrawnUiVersion>
+    <RestoreAdditionalProjectSources Condition="Exists('C:/Nugets')">$(RestoreAdditionalProjectSources);C:/Nugets</RestoreAdditionalProjectSources>
+    <RootNamespace>Christmas</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>annotations</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <Import Project="Directory.Build.props.user" Condition="Exists('Directory.Build.props.user')" />
+</Project>

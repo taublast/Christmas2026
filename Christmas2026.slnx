@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Blazor/">
+    <Project Path="Blazor/ChristmasBlazor.csproj" />
+  </Folder>
+  <Folder Name="/Maui/">
+    <Project Path="Maui/ChristmasMaui.csproj" />
+  </Folder>
+  <Folder Name="/OpenTk/">
+    <Project Path="OpenTk/ChristmasOpenTk.csproj" />
+  </Folder>
+  <Folder Name="/Wpf/">
+    <Project Path="Wpf/ChristmasWpf.csproj" />
+  </Folder>
+</Solution>

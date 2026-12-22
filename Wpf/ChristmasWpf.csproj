@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>../Maui/appicon.ico</ApplicationIcon>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <DefineConstants>$(DefineConstants);CHRISTMAS_WPF</DefineConstants>
+  </PropertyGroup>
+  <Import Project="../Shared/Christmas.props" />
+  <ItemGroup>
+    <Using Include="System.IO"/>
+    <PackageReference Include="DrawnUi.Wpf" Version="$(DrawnUiVersion)" />
+    <PackageReference Include="DrawnUi.Wpf.Game" Version="$(DrawnUiVersion)" />
+    <PackageReference Include="DrawnUi.Wpf.Add3d" Version="$(Add3dPackageVersion)" />
+    <PackageReference Include="DrawnUi.Audio" Version="1.11.0.10-pre2" />
+    <Content Include="$(CardFonts)" Link="fonts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>

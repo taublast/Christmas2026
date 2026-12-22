@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+*.keystore
+*.pfx
+*.apk
+*.aab
+.DS_Store
