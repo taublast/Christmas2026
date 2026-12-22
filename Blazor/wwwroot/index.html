@@ -26,7 +26,6 @@
     <link rel="preload" id="webassembly" />
     <link rel="icon" href="favicon.ico?v=f0b2c36098" />
     <meta name="theme-color" content="#0E1018" />
-    <link rel="stylesheet" href="graphics#[.{fingerprint}].css" />
     <style>
         /* The canvas fills the window: every wrapper down to the canvas gets the full height. */
         html, body { margin: 0; height: 100%; overflow: hidden; background: #0E1018; }
@@ -54,7 +53,7 @@
             -webkit-touch-callout: none;
             -webkit-tap-highlight-color: transparent;
         }
-        #app .xmas-settings, #app .xmas-settings *, .loader .loader-title, .loader .loader-status * {
+        .loader .loader-title, .loader .loader-status * {
             user-select:text; -webkit-user-select:text; -webkit-touch-callout:default;
         }
         /* DrawnUI mirrors canvas taps to DOM focus asynchronously. */
@@ -98,20 +97,12 @@
         globalThis.christmasFullScreen = on => {
             const d = document, e = d.documentElement;
             if (on === christmasIsFullScreen()) return;
-            try { on ? (e.requestFullscreen || e.webkitRequestFullscreen).call(e) : (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+            try { (on ? (e.requestFullscreen || e.webkitRequestFullscreen).call(e) : (d.exitFullscreen || d.webkitExitFullscreen).call(d))?.catch?.(() => { }); }
             catch { }
-            // Settings close once screen mode changes.
-            document.querySelector(".xmas-settings header button")?.click();
         };
-        // Full screen can end outside settings (Esc, browser button): keep its switch in step.
-        for (const name of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(name, () => {
-            // Full screen changed by any way: settings close, next open shows real state.
-            document.querySelector('button[aria-label="Close settings"]')?.click();
-        });
-        matchMedia("(display-mode: fullscreen)").addEventListener("change", () => {
-            // Full screen changed by any way: settings close, next open shows real state.
-            document.querySelector('button[aria-label="Close settings"]')?.click();
-        });
+        // Drawn settings read and set these as plain properties.
+        Object.defineProperty(globalThis, "christmasCanFull", { get: christmasCanFullScreen });
+        Object.defineProperty(globalThis, "christmasFull", { get: christmasIsFullScreen, set: christmasFullScreen });
         // Match Cars at startup. Resizing desktop window must not switch presets.
         globalThis.christmasMobile = /Android/i.test(navigator.userAgent) ||
             (matchMedia("(pointer: coarse)").matches && devicePixelRatio >= 2);
@@ -126,7 +117,7 @@
         }, true);
 
         const suppressNativeAction = event => {
-            if(!event.target.closest?.(".xmas-settings,.loader"))event.preventDefault();
+            if(!event.target.closest?.(".loader"))event.preventDefault();
         };
         for (const type of ["selectstart", "contextmenu"])
             document.body.addEventListener(type, suppressNativeAction, { capture: true });

@@ -31,9 +31,10 @@ public sealed partial class ChristmasPage : DrawnGame
         AddCredits();
         Children.Add(fps);
 
+        AddSettings();
+
 #if CHRISTMAS_NATIVE
 
-        AddSettings();
         card.SkipRendering=true;
         Children.Add(loader);
 

@@ -36,6 +36,8 @@
         <AndroidUseAssemblyStore Condition="'$(Configuration)'=='Debug'">false</AndroidUseAssemblyStore>
     </PropertyGroup>
     <ItemGroup>
+        <!-- Signing entitlements of the Mac app outside the App Store (dev/mac-catalyst-app.sh). -->
+        <None Include="macos/entitlements.plist" />
         <MauiIcon Include="appicon.svg" ForegroundFile="tree.svg">
             <ForegroundScale Condition="$(TargetFramework.Contains('-android'))">0.70</ForegroundScale>
         </MauiIcon>

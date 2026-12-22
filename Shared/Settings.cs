@@ -1,4 +1,3 @@
-#if CHRISTMAS_NATIVE
 namespace Christmas;
 
 public sealed partial class ChristmasPage
@@ -38,8 +37,37 @@ public sealed partial class ChristmasPage
     // Until saved full screen is applied, window state says nothing: do not let it overwrite saved choice.
     bool restored;
 
+#if CHRISTMAS_NATIVE
+
     static string SettingsFile=>Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Christmas2026","settings.txt");
+
+    static string[] ReadSaved()=>File.ReadAllLines(SettingsFile);
+
+    static void WriteSaved(IEnumerable<string> lines)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile));
+        File.WriteAllLines(SettingsFile,lines);
+    }
+
+#else
+
+    // Browser keeps same lines as one item of its own storage.
+    const string StorageKey="xmas3d.settings";
+
+    static string[] ReadSaved()
+    {
+        using var storage=System.Runtime.InteropServices.JavaScript.JSHost.GlobalThis.GetPropertyAsJSObject("localStorage");
+        return storage.GetPropertyAsString(StorageKey).Split('\n');
+    }
+
+    static void WriteSaved(IEnumerable<string> lines)
+    {
+        using var storage=System.Runtime.InteropServices.JavaScript.JSHost.GlobalThis.GetPropertyAsJSObject("localStorage");
+        storage.SetProperty(StorageKey,string.Join('\n',lines));
+    }
+
+#endif
 
     static string Pack(CardQuality q)=>string.Join(',',q.Base,q.Minimum,q.Shadows,q.Probe,q.Msaa,q.Smaa?1:0,
         q.Focus,q.Bloom,q.Lights?1:0,q.Snow,q.AutoBudget?1:0,q.Lod,q.LightCount);
@@ -68,7 +96,7 @@ public sealed partial class ChristmasPage
         bool keep=!card.Testing&&!card.FixedQuery&&!card.Profiling&&
             !Environment.GetEnvironmentVariables().Keys.Cast<string>().Any(k=>k.StartsWith("CHRISTMAS_"));
         if(keep)try{
-            foreach(var line in File.ReadAllLines(SettingsFile)){
+            foreach(var line in ReadSaved()){
                 int cut=line.IndexOf('=');
                 if(cut<1)continue;
                 string key=line[..cut],value=line[(cut+1)..];
@@ -80,12 +108,34 @@ public sealed partial class ChristmasPage
             }
         }catch{ /* First launch or unreadable file: stock presets. */ }
 
+#if !CHRISTMAS_NATIVE
+
+        // Browser: full screen goes through page script (index.html) and never starts by itself.
+        // Row hides where browser has no full screen (iPhone).
+        var window=System.Runtime.InteropServices.JavaScript.JSHost.GlobalThis;
+        fullScreen=false;
+        restored=true;
+        if(window.GetPropertyAsBoolean("christmasCanFull")){
+            SetFullScreen=on=>window.SetProperty("christmasFull",on);
+            ReadFullScreen=report=>report(window.GetPropertyAsBoolean("christmasFull"));
+        }
+
+        // Address may pick preset: ?graphics=High. Test addresses with fixed values show those values.
+        using(var location=window.GetPropertyAsJSObject("location")){
+            string pick=(location?.GetPropertyAsString("search")??"").TrimStart('?').Split('&')
+                .FirstOrDefault(o=>o.StartsWith("graphics="))?[9..];
+            int chosen=Array.FindIndex(names,n=>string.Equals(n,pick,StringComparison.OrdinalIgnoreCase));
+            if(chosen>=0)level=chosen;
+        }
+        if(card.FixedQuery)presets[level]=card.Quality;
+
+#endif
+
         void Save()
         {
             if(!keep)return;
             try{
-                Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile));
-                File.WriteAllLines(SettingsFile,new[]{"level="+level,"fps="+(ShowFps?1:0),"full="+(fullScreen?1:0),"sound="+(card.SoundOn?1:0)}
+                WriteSaved(new[]{"level="+level,"fps="+(ShowFps?1:0),"full="+(fullScreen?1:0),"sound="+(card.SoundOn?1:0)}
                     .Concat(presets.Select((q,i)=>"q"+i+"="+Pack(q))));
             }catch{ /* Settings stay for this launch. */ }
         }
@@ -296,8 +346,20 @@ public sealed partial class ChristmasPage
 
         Dial("MSAA",0,4,CardQuality.MsaaStep,()=>Current().Msaa,n=>Apply(Current() with {Msaa=n}),CardQuality.MsaaLabel);
         // SMAA runs on OpenGL heads only.
-        if(OperatingSystem.IsWindows()||OperatingSystem.IsLinux())
+        if(OperatingSystem.IsWindows()||OperatingSystem.IsLinux()||CardQuality.IsBrowser)
             Toggle("SMAA",()=>OnOff(Current().Smaa),()=>Apply(Current() with {Smaa=!Current().Smaa}));
+
+        if(CardQuality.IsBrowser){
+            int[] shadows=[0,256,512,1024,2048],probes=[0,32,64,128,256];
+
+            string Pixels(int size)=>size==0?"Off":size+" px";
+
+            // Either pass can be off, not both: turning one off brings other back at its smallest size.
+            Dial("Shadow map",0,4,1,()=>Math.Max(0,Array.IndexOf(shadows,Current().Shadows)),
+                i=>Apply(Current() with {Shadows=shadows[i],Probe=i==0&&Current().Probe==0?probes[1]:Current().Probe}),i=>Pixels(shadows[i]));
+            Dial("Reflections",0,4,1,()=>Math.Max(0,Array.IndexOf(probes,Current().Probe)),
+                i=>Apply(Current() with {Probe=probes[i],Shadows=i==0&&Current().Shadows==0?shadows[1]:Current().Shadows}),i=>Pixels(probes[i]));
+        }
 
         Dial("Depth of field",0,150,10,()=>Current().Focus,n=>Apply(Current() with {Focus=n}));
         Dial("Bloom",0,150,10,()=>Current().Bloom,n=>Apply(Current() with {Bloom=n}));
@@ -347,4 +409,3 @@ public sealed partial class ChristmasPage
         Refresh();
     }
 }
-#endif

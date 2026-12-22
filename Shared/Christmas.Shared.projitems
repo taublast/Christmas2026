@@ -20,7 +20,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Lodge.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Mixer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Native.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)NativeSettings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Settings.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Powder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Profile.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Quality.cs" />

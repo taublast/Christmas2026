@@ -50,7 +50,7 @@ internal sealed record CardQuality(int Base,int Minimum,int Shadows,int Probe,
         2 when OperatingSystem.IsMacCatalyst()||OperatingSystem.IsMacOS()=>new(100,65,512,64,Msaa:2,Smaa:true,Lod:100),
         // High: SMAA on for desktops, where OpenGL heads offer it.
         // Desktop browsers keep more detail on High.
-        2 when IsBrowser&&!IsMobile=>new(100,65,512,64,Msaa:HighMsaa,Smaa:true,Lod:75),
+        2 when IsBrowser&&!IsMobile=>new(100,65,256,64,Msaa:HighMsaa,Smaa:true,Lod:75),
         _=>new(100,65,512,64,Msaa:HighMsaa,Smaa:!IsMobile,Lod:45)
     };
 }

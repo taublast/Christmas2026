@@ -16,29 +16,49 @@ Move-Item (Join-Path $out 'publish/wwwroot') $site
 # Stamp ?v=<content hash> on files index.html links without a fingerprint.
 $index = Join-Path $site 'index.html'
 $html = Get-Content $index -Raw
-foreach ($f in 'favicon.ico', 'graphics.css', 'og.jpg') {
+foreach ($f in 'favicon.ico', 'og.jpg') {
     $path = Join-Path $site $f
     if (-not (Test-Path $path)) { continue }
     $v = (Get-FileHash $path -Algorithm SHA256).Hash.Substring(0, 10).ToLower()
     $html = [regex]::Replace($html, [regex]::Escape($f) + '(\?v=[0-9a-f]+)?(?=")', "${f}?v=$v")
 }
-# Cloudflare Pages refuses files over 25 MiB: ship the AOT runtime gzipped as .gzbin and inflate it in the browser.
-Get-ChildItem (Join-Path $site '_framework') -Filter 'dotnet.native.*.wasm' | ForEach-Object {
-    $src = [IO.File]::OpenRead($_.FullName); $dst = [IO.File]::Create($_.FullName + '.gzbin')
-    $gz = [IO.Compression.GZipStream]::new($dst, [IO.Compression.CompressionLevel]::SmallestSize)
-    $src.CopyTo($gz); $gz.Dispose(); $dst.Dispose(); $src.Dispose()
-    Remove-Item $_.FullName
+# Cloudflare Pages refuses files over 25 MiB, and its own brotli is a fast level.
+# Ship the AOT runtime compressed once at brotli's top level; a Pages Function (out/functions)
+# serves it as a normal .wasm with Content-Encoding: br, so the browser inflates and compiles it while it downloads.
+$native = Get-ChildItem (Join-Path $site '_framework') -Filter 'dotnet.native.*.wasm' | Select-Object -First 1
+node (Join-Path $PSScriptRoot 'brotli.js') $native.FullName
+if ($LASTEXITCODE) { throw "brotli failed ($LASTEXITCODE)" }
+$nativeTag = (Get-FileHash $native.FullName -Algorithm SHA256).Hash.Substring(0, 10).ToLower()
+$nativeUrl = "_framework/native.wasm?v=$nativeTag"
+Remove-Item $native.FullName
+$functions = Join-Path $out 'functions/_framework'
+New-Item -ItemType Directory -Force $functions | Out-Null
+@"
+// Serves the brotli file made at build time as the runtime .wasm.
+export async function onRequest({ request, env }) {
+    const asset = await env.ASSETS.fetch(new URL('/_framework/$($native.Name).br', request.url));
+    if (!asset.ok) return asset;
+    return new Response(request.method === 'HEAD' ? null : asset.body, {
+        headers: {
+            'Content-Type': 'application/wasm',
+            'Content-Encoding': 'br',
+            'Cache-Control': 'public, max-age=31536000, immutable'
+        },
+        encodeBody: 'manual'
+    });
 }
-$boot = @'
+"@ | Set-Content (Join-Path $functions 'native.wasm.js') -NoNewline
+$boot = @"
     <script src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script>
         Blazor.start({ webAssembly: { loadBootResource(type, name, uri) {
-            if (type === 'dotnetwasm') return fetch(uri + '.gzbin').then(r => new Response(
-                r.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'content-type': 'application/wasm' } }));
+            if (type === 'dotnetwasm') return fetch('$nativeUrl');
         } } });
     </script>
-'@
+"@
 $html = [regex]::Replace($html, '\s*<script src="_framework/blazor\.webassembly[^"]*\.js"></script>', "`n" + $boot.TrimEnd())
+# Runtime download starts with the page, not after the loader scripts.
+$html = $html.Replace('</head>', "    <link rel=`"preload`" href=`"$nativeUrl`" as=`"fetch`" crossorigin=`"anonymous`" />`n</head>")
 # New deploy reaches open tabs: page checks version.txt every 5 minutes and reloads when it changed.
 $build = "$stamp+$commit"
 Set-Content (Join-Path $site 'version.txt') $build -NoNewline
@@ -65,6 +85,9 @@ Set-Content $index $html -NoNewline
 
 "Site ready: $site"
 if ($Deploy) {
-    npx wrangler pages deploy $site --project-name xmas2026-drawnui --branch master
+    # From out: wrangler picks up out/functions beside the site folder.
+    Push-Location $out
+    try { npx --yes wrangler@4 pages deploy site --project-name xmas2026-drawnui --branch master --commit-dirty=true }
+    finally { Pop-Location }
     if ($LASTEXITCODE) { throw "deploy failed ($LASTEXITCODE)" }
 }

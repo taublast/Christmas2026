@@ -188,13 +188,7 @@ public sealed partial class ChristmasPage
     protected override void OnLayoutChanged()
     {
         base.OnLayoutChanged();
-
-#if CHRISTMAS_NATIVE
-
         windowResized?.Invoke();
-
-#endif
-
         LayoutCredits();
     }
 
