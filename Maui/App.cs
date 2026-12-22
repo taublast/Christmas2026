@@ -132,15 +132,23 @@ public sealed class App : Microsoft.Maui.Controls.Application
 
 #if MACCATALYST
 
-            // Mac: full screen may start only once window is active. Asked earlier, during launch,
-            // its transition ends inside app activation and UIKit aborts the app.
-            EventHandler active=null;
-            active=(_,_)=>{
-                window.Activated-=active;
-                page.RestoreWindow();
-            };
-            if(window.IsActivated)page.RestoreWindow();
-            else window.Activated+=active;
+            // Mac: full screen asked during launch aborts the app when its transition ends
+            // (UIKit: unbalanced state freeze). Ask only once Mac window is key, one main loop turn later.
+            bool asked=false;
+
+            void Restore()
+            {
+                if(asked)return;
+                var mac=MacWindow();
+                if(mac==null||!((Foundation.NSNumber)mac.ValueForKey(new Foundation.NSString("isKeyWindow"))).BoolValue)return;
+                asked=true;
+                Console.WriteLine("Christmas: Mac window key, restoring saved window state");
+                MainThread.BeginInvokeOnMainThread(page.RestoreWindow);
+            }
+
+            Foundation.NSNotificationCenter.DefaultCenter.AddObserver(new Foundation.NSString("NSWindowDidBecomeKeyNotification"),_=>Restore());
+            window.Activated+=(_,_)=>MainThread.BeginInvokeOnMainThread(Restore);
+            MainThread.BeginInvokeOnMainThread(Restore);
 
 #else
 
