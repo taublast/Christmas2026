@@ -35,6 +35,8 @@ sealed partial class Card
             if(o.StartsWith("snow=")&&int.TryParse(o[5..],out int snow))Quality=Quality with {Snow=snow};
             if(o.StartsWith("lod=")&&int.TryParse(o[4..],out int lod))Quality=Quality with {Lod=lod};
             if(o=="needles=0")HideNeedles=true;
+            // Shadow filter samples: 1, 4, 9 or 16. Unset keeps library default.
+            if(o.StartsWith("shadowsamples=")&&int.TryParse(o[14..],out int samples))ShadowSamples=samples;
             if(o=="play=1")AutoPlay=true;
             if(o.StartsWith("shot=")){var v=o[5..].Split(':');ForceSection=int.Parse(v[0]);ForceU=v.Length>1?int.Parse(v[1])*.01f:.5f;}
         }
