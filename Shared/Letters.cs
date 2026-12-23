@@ -147,7 +147,8 @@ public sealed partial class ChristmasPage
         for(int i=0;i<4;i++){
             double cx=x+(i-1.5)*120*s;
             Line(digits[i],cx,y+21*s,120*s,80*s);
-            Line(units[i],cx,y+119*s,120*s,Math.Max(9,15*s));
+            // Small windows: size floor follows slot width, so longest word (SECONDS) stays on 1 line.
+            Line(units[i],cx,y+119*s,120*s,Math.Max(Math.Min(9,22*s),15*s));
         }
         shownSecond=-1;
 
