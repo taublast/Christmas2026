@@ -27,7 +27,7 @@
     <PackageReference Include="DrawnUi.Blazor.Core" Version="$(DrawnUiVersion)" />
     <PackageReference Include="DrawnUi.Blazor.Wasm" Version="$(DrawnUiVersion)" />
     <PackageReference Include="DrawnUi.Blazor.Game" Version="$(DrawnUiVersion)" />
-    <PackageReference Include="DrawnUi.Blazor.Add3d" Version="$(Add3dPackageVersion)" />
+    <PackageReference Include="DrawnUi.Blazor.Add3d" Version="$(Add3dBlazorVersion)" />
     <PackageReference Include="DrawnUi.Audio" Version="$(AudioPackageVersion)" />
     <Content Include="../Shared/Assets/Solstice.ttf" Link="wwwroot/ChristmasDigits.ttf" />
     <Content Include="../Maui/appicon.ico" Link="wwwroot/favicon.ico" />
