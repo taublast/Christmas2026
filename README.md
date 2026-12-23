@@ -11,6 +11,7 @@ Pan around snowy forest and tap candles to mute or restore individual channels i
 Open [Christmas2026.slnx](Christmas2026.slnx) in Visual Studio. [Shared](Shared) holds 1 card implementation for Blazor WebAssembly, WPF, OpenTK and MAUI. Edit running text and speed in [Scroller.cs](Shared/Scroller.cs). Edit presets in [Quality.cs](Shared/Quality.cs). [Blazor notes](Blazor/README.md) cover controls, accessibility and profiling.
 
 Desktop defaults to High. Phones and tablets default to Medium. Browser uses Cars device detection and honors saved presets.
+Countdown uses local midnight on December 25 and displays Merry Christmas through December 25. On December 26 it targets next December 25.
 
 ## Features
 
@@ -70,9 +71,5 @@ Open top-right gear during countdown or playback. Display FPS switch at top show
 
 All assets (3D model, fonts and their license texts) live in [Shared/Assets](Shared/Assets) and show under Shared > Assets in Visual Studio. Shared project lists each of them by name in [Christmas.Shared.projitems](Shared/Christmas.Shared.projitems). Everything else on screen (tree, valley, cabins, gifts, snow, music) is made in code.
 
-Built with C#, .NET, DrawnUI Add3D and DrawnUI Audio. [ModPlayer and ModSong](Shared/Tracker) come from TrackerBlazor by Nick Kovalsky aka AppoMobi and contributors, under [MIT license](Shared/Tracker/LICENSE). See [asset notes](Blazor/README.md) and [font licenses](Shared/Assets).
+Built with C#, .NET, DrawnUI Add3D and DrawnUI Audio. See [asset notes](Blazor/README.md) and [font licenses](Shared/Assets).
 
-
-## Christmas preview
-
-Debug builds include Preview Christmas · 0 inside settings. Blazor Release exposes preview only with ?dev=1. Choose Restore live countdown to exit preview. Device clock stays unchanged. Countdown uses local midnight on December 25 and displays Merry Christmas through December 25. On December 26 it targets next December 25.
