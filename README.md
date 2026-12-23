@@ -11,7 +11,7 @@ Pan around snowy forest and tap candles to mute or restore individual channels i
 Open [Christmas2026.slnx](Christmas2026.slnx) in Visual Studio. [Shared](Shared) holds 1 card implementation for Blazor WebAssembly, WPF, OpenTK and MAUI. Edit running text and speed in [Scroller.cs](Shared/Scroller.cs). Edit presets in [Quality.cs](Shared/Quality.cs). [Blazor notes](Blazor/README.md) cover controls, accessibility and profiling.
 
 Desktop defaults to High. Phones and tablets default to Medium. Browser uses Cars device detection and honors saved presets.
-Countdown uses local midnight on December 25 and displays Merry Christmas through December 25. On December 26 it targets next December 25.
+Countdown uses local midnight on December 25. At zero it shows Merry Christmas for 15 minutes, then counts time after Christmas until the year ends. From January 1 it targets next December 25.
 
 ## Features
 
